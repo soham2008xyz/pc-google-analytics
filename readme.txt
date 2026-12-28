@@ -43,7 +43,7 @@ No. Google has shut down Universal Analytics, so UA- IDs no longer collect data.
 
 = Where can I get support? =
 
-Open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.
+Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). To report a bug, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.
 
 == Screenshots ==
 

@@ -86,7 +86,7 @@ For a release, set the same version in `pc-google-analytics.php` (twice), `readm
 
 ## Support
 
-Report bugs and suggest features in the [GitHub issues](https://github.com/soham2008xyz/pc-google-analytics/issues).
+Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). Report bugs and suggest features in the [GitHub issues](https://github.com/soham2008xyz/pc-google-analytics/issues).
 
 ## Credits and license
 
