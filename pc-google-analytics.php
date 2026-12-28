@@ -4,8 +4,8 @@
  * Plugin URI: https://github.com/soham2008xyz/pc-google-analytics
  * Description: This Google Analytics for WordPress plugin adds and enables Google Analytics tracking code on your website.
  * Version: 1.3
- * Author: praveenchauhan1984
- * Author URI: http://lifesoftwares.com/
+ * Author: Renderbit Technologies
+ * Author URI: https://www.renderbit.com
  * Requires at least: 5.9
  * Tested up to: 7.2
  * Requires PHP: 7.4
