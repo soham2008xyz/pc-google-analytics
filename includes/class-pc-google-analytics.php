@@ -21,6 +21,14 @@ class Pc_Google_Analytics {
 	public $settings = null;
 
 	/**
+	 * Admin API object. Only set in the admin area.
+	 * @var     Pc_Google_Analytics_Admin_API|null
+	 * @access  public
+	 * @since   1.2
+	 */
+	public $admin = null;
+
+	/**
 	 * The version number.
 	 * @var     string
 	 * @access  public
@@ -110,7 +118,7 @@ class Pc_Google_Analytics {
 		}
 
 		// Handle localisation
-		$this->load_plugin_textdomain();
+		add_action( 'init', array( $this, 'load_plugin_textdomain' ), 0 );
 		add_action( 'init', array( $this, 'load_localisation' ), 0 );
 	} // End __construct ()
 

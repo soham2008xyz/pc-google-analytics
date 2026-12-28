@@ -3,11 +3,11 @@
  * Plugin Name: Google Analytics for WordPress
  * Plugin URI: https://wordpress.org/plugins/pc-google-analytics/
  * Description: This Google Analytics for WordPress plugin adds and enables Google Analytics tracking code on your website.
- * Version: 1.1
+ * Version: 1.2
  * Author: praveenchauhan1984
  * Author URI: http://lifesoftwares.com/
  * Requires at least: 3.0
- * Tested up to: 4.6.1
+ * Tested up to: 7.2
  *
  * Text Domain: pc-google-analytics
  * Domain Path: /lang/
@@ -31,7 +31,7 @@ require_once( 'includes/lib/class-pc-google-analytics-admin-api.php' );
  * @return object Pc_Google_Analytics
  */
 function Pc_Google_Analytics () {
-	$instance = Pc_Google_Analytics::instance( __FILE__, '1.0.0' );
+	$instance = Pc_Google_Analytics::instance( __FILE__, '1.2' );
 
 	if ( is_null( $instance->settings ) ) {
 		$instance->settings = Pc_Google_Analytics_Settings::instance( $instance );
@@ -45,6 +45,7 @@ Pc_Google_Analytics();
 
 function pc_google_analytics_front() { 
          $flag=0;
+		 $role='';
 		 $user_ID = get_current_user_id();		 
 		 $analytics_id=  get_option( 'pcga_google_analytics_id' );
 		
