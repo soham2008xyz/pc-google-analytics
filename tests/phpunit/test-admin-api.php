@@ -65,7 +65,7 @@ class Test_Admin_API extends WP_UnitTestCase {
 	}
 
 	public static function data_free_text_types() {
-		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'hidden' ), array( 'color' ) );
+		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'hidden' ), array( 'textarea' ), array( 'color' ) );
 	}
 
 	public function test_textarea_keeps_the_saved_text() {
