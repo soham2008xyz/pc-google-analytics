@@ -1,14 +1,9 @@
 {
-	"name": "wordpress-plugin-template",
-	"title": "WordPress Plugin Template",
-	"version": "1.0.0",
-	"homepage": "https://github.com/hlashbrooke/WordPress-Plugin-Template",
-	"main": "Gruntfile.js",
+	"name": "pc-google-analytics",
+	"private": true,
 	"devDependencies": {
 		"grunt": "~1.6.1",
 		"grunt-contrib-uglify": "~5.2.2",
-		"grunt-contrib-less": "~3.0.0",
-		"grunt-contrib-cssmin": "~5.0.0",
 		"grunt-contrib-watch": "~1.1.0"
 	}
 }

@@ -1,73 +1,86 @@
-WordPress Plugin Template
-=========================
+# PC Google Analytics
 
-A robust code template for creating a standards-compliant WordPress plugin.
+A small WordPress plugin that adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
+- Takes Google Analytics 4 IDs (`G-`) and Google tag IDs (`GT-`)
+- Skips logged-in users by role, and leaves out administrators by default
+- Turns tracking off with one checkbox, and keeps your ID
+- Warns you if the saved ID is an old `UA-` one, which Google has shut down
 
-## Why this template?
+![The settings page](screenshot-1.png)
 
-After writing many WordPress plugins I slowly developed my own coding style and way of doing things - this template is the culmination of what I've learnt along the way. I use this template as a base for any plugin that I start building and I thought it might benefit more people if I shared it around.
+## Requirements
 
-## How do I use it?
+- WordPress 5.9 or later (tested up to 7.2)
+- PHP 7.4 or later
 
-You can simply copy the files out of this repo and rename everything as you need it, but to make things easier I have included a [shell script](https://github.com/hlashbrooke/WordPress-Plugin-Template/blob/master/build-plugin.sh) in this repo that will automatically copy the files to a new folder, remove all traces of the existing git repo, rename everything in the files according to your new plugin name, and initialise a new git repo in the folder if you choose to do so.
+## Install
 
-### Running the script
+1. Copy this repository to `wp-content/plugins/pc-google-analytics`.
+2. Activate **Google Analytics for WordPress** on the Plugins page.
+3. Go to **Settings > Google Analytics** and enter your ID.
 
-You can run the script just like you would run any shell script - it does not take any arguments, so you don't need to worry about that. Once you start the script it will ask for three things:
+To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
-1. **Plugin name** - this must be the full name of your plugin, with correct capitalisation and spacing.
-2. **Destination folder** - this will be the folder where your new plugin will be created - typically this will be your `wp-content/plugins` folder. You can provide a path that is relative to the script, or an absolute path - either will work.
-3. **Include Grunt support (y/n)** - if you enter 'y' here then the Grunt files will be included in the new plugin folder.
-4. **Initialise new git repo (y/n)** - if you enter 'y' here then a git repo will be initialised in the new plugin folder.
+## Settings
 
-### API functions
+| Setting | Option name | What it does |
+| --- | --- | --- |
+| Google Analytics ID | `pcga_google_analytics_id` | The plugin adds no tag until this holds a `G-` or `GT-` ID. |
+| Disable Tracking | `pcga_disable_tracking` | `on` removes the tag for everyone. |
+| Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. |
 
-As of v3.0 of this template, there are a few libraries built into it that will make a number of common tasks a lot easier. I will expand on these libraries in future versions.
+The settings stay in the database after you delete the plugin.
 
-#### Registering a new post type
+### Add your own fields
 
-Using the [post type API](https://github.com/hlashbrooke/WordPress-Plugin-Template/blob/master/includes/lib/class-wordpress-plugin-template-post-type.php) and the wrapper function from the main plugin class you can easily register new post types with one line of code. For exapmle if you wanted to register a `listing` post type then you could do it like this:
+Use the `pc_google_analytics_settings_fields` filter to add fields or tabs to the settings page. WordPress saves each one as an option, with `pcga_` before its `id`:
 
-`WordPress_Plugin_Template()->register_post_type( 'listing', __( 'Listings', 'wordpress-plugin-template' ), __( 'Listing', 'wordpress-plugin-template' ) );`
+```php
+add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+	$settings['standard']['fields'][] = array(
+		'id'          => 'note',
+		'label'       => 'Note',
+		'description' => 'A note for other admins',
+		'type'        => 'text',
+		'default'     => '',
+		'placeholder' => '',
+		'callback'    => 'sanitize_text_field',
+	);
+	return $settings;
+} );
+```
 
-*Note that the `WordPress_Plugin_Template()` function name and the `wordpress-plugin-template` text domain will each be unique to your plugin after you have used the cloning script.*
+[`class-pc-google-analytics-admin-api.php`](includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
 
-This will register a new post type with all the standard settings. If you would like to modify the post type settings you can use the `{$post_type}_register_args` filter. See [the WordPress codex page](http://codex.wordpress.org/Function_Reference/register_post_type) for all available arguments.
+## Development
 
-#### Registering a new taxonomy
+| Path | Contents |
+| --- | --- |
+| `pc-google-analytics.php` | Plugin header, start-up and the tag itself |
+| `includes/` | Main class, settings page and form fields |
+| `assets/js/` | Settings page script |
+| `lang/` | Translation template |
+| `tests/` | PHPUnit, HTTP and browser tests |
 
-Using the [taxonomy API](https://github.com/hlashbrooke/WordPress-Plugin-Template/blob/master/includes/lib/class-wordpress-plugin-template-taxonomy.php) and the wrapper function from the main plugin class you can easily register new taxonomies with one line of code. For example if you wanted to register a `location` taxonomy that applies to the `listing` post type then you could do it like this:
+After you edit `assets/js/settings.js`, build the minified copy:
 
-`WordPress_Plugin_Template()->register_taxonomy( 'location', __( 'Locations', 'wordpress-plugin-template' ), __( 'Location', 'wordpress-plugin-template' ), 'listing' );`
+```sh
+npm install
+npx grunt
+```
 
-*Note that the `WordPress_Plugin_Template()` function name and the `wordpress-plugin-template` text domain will each be unique to your plugin after you have used the cloning script.*
+To run the tests on the newest WordPress 7.2.x:
 
-This will register a new taxonomy with all the standard settings. If you would like to modify the taxonomy settings you can use the `{$taxonomy}_register_args` filter. See [the WordPress codex page](http://codex.wordpress.org/Function_Reference/register_taxonomy) for all available arguments.
+```sh
+composer install
+tests/run.sh 7.2
+```
 
-## What does this template give me?
+The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-This template includes the following features:
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` is the page for WordPress.org.
 
-+ Plugin headers as required by WordPress & WordPress.org
-+ Readme.txt file as required by WordPress.org
-+ Main plugin class
-+ Full & minified Javascript files
-+ Grunt.js support
-+ Standard enqueue functions for the dashboard and the frontend
-+ A library for easily registering a new post type
-+ A library for easily registering a new taxonomy
-+ A library for handling common admin functions (including adding meta boxes to any post type, displaying settings fields and display custom fields for posts)
-+ A complete and versatile settings class like you see [here](http://www.hughlashbrooke.com/complete-versatile-options-page-class-wordpress-plugin/)
-+ A .pot file to make localisation easier
-+ Full text of the GPLv2 license
+## Credits and license
 
-See the [changelog](https://github.com/hlashbrooke/WordPress-Plugin-Template/blob/master/changelog.txt) for a complete list of changes as the template develops.
-
-## I've got an idea/fix for the template
-
-If you would like to contribute to this template then please fork it and send a pull request. I'll merge the request if it fits into the goals for the template and credit you in the [changelog](https://github.com/hlashbrooke/WordPress-Plugin-Template/blob/master/changelog.txt).
-
-## This template is amazing! How can I ever repay you?
-
-There's no need to credit me in your code for this template, but if you would like to buy me some lunch then you can [donate here](http://www.hughlashbrooke.com/donate).
+By [praveenchauhan1984](http://lifesoftwares.com/), built from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
