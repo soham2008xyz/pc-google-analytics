@@ -1,0 +1,29 @@
+# Builds README.md into the website on GitHub Pages.
+theme: jekyll-theme-cayman
+title: PC Google Analytics
+description: A small WordPress plugin that adds the Google tag to your site
+
+# The theme's header shows the title, so leave the heading out of the page.
+titles_from_headings:
+  strip_title: true
+
+# Keep the plugin's own files off the website.
+exclude:
+  - assets/js
+  - changelog.txt
+  - composer.json
+  - composer.lock
+  - Gruntfile.js
+  - icon-128x128.png
+  - includes
+  - index.php
+  - lang
+  - LICENSE
+  - node_modules
+  - package.json
+  - package-lock.json
+  - pc-google-analytics.php
+  - phpunit.xml.dist
+  - readme.txt
+  - tests
+  - vendor
