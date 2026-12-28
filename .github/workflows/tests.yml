@@ -1,8 +1,24 @@
 name: Tests
 
+# Skips changes that touch only these files, which no test reads. Leave out
+# readme.txt: a test compares its versions with the plugin's. Tags always run.
 on:
   push:
+    paths-ignore: &untested
+      - '**.md'
+      - '**.pot'
+      - '*.png'
+      - LICENSE
+      - changelog.txt
+      - .gitignore
+      - .claude/**
+      - .github/ISSUE_TEMPLATE/**
+      - .github/dependabot.yml
+      # Build tools for assets/js, which the tests don't use.
+      - package.json
+      - Gruntfile.js
   pull_request:
+    paths-ignore: *untested
 
 permissions:
   contents: read
@@ -29,10 +45,16 @@ jobs:
           persist-credentials: false
 
       # One job for each pair in tests/versions.json. The newest pair also runs
-      # the browser tests.
+      # the browser tests. It takes longest, so it starts first. "release" is
+      # the newest release of each WordPress version, for the cache key.
       - id: read
         run: |
-          include=$(jq -ce '[to_entries[] | .key as $wordpress | .value[] | {wordpress: $wordpress, php: .}] | last.browser = "1"' tests/versions.json)
+          curl -fsS --max-time 20 --retry 4 --retry-all-errors -o "$RUNNER_TEMP/releases.json" https://api.wordpress.org/core/stable-check/1.0/
+          include=$(jq -ce --slurpfile releases "$RUNNER_TEMP/releases.json" '
+            [to_entries[] | .key as $wordpress
+              | ($releases[0] | keys | map(select(. == $wordpress or startswith($wordpress + "."))) | max_by(split(".") | map(tonumber))) as $release
+              | .value[] | {wordpress: $wordpress, php: ., release: $release}]
+            | last.browser = "1" | reverse' tests/versions.json)
           echo "include=$include" >> "$GITHUB_OUTPUT"
           database=$(docker compose -f tests/compose.yml config --images)
           echo "database=$database" >> "$GITHUB_OUTPUT"
@@ -75,22 +97,54 @@ jobs:
           sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
           wp --version
 
+      # Holds downloads only. Composer still picks the newest versions.
+      - name: Cache Composer downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/composer
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+
       - name: Install PHPUnit
         run: composer install --no-interaction --no-progress
+        env:
+          COMPOSER_CACHE_DIR: ${{ runner.temp }}/composer
 
+      - name: Cache Playwright
+        if: matrix.browser
+        id: playwright
+        uses: actions/cache@v6
+        with:
+          path: |
+            tests/node_modules
+            ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tests/package.json') }}
+
+      # The second command also installs system packages, so it always runs. It
+      # skips the browser download when the cache has it.
       - name: Install Playwright
         if: matrix.browser
         run: |
-          npm install --no-package-lock --prefix tests
-          tests/node_modules/.bin/playwright install --with-deps chromium
+          [ "$CACHED" = true ] || npm install --no-package-lock --no-audit --no-fund --prefix tests
+          tests/node_modules/.bin/playwright install --with-deps --only-shell chromium
+        env:
+          CACHED: ${{ steps.playwright.outputs.cache-hit }}
+
+      - name: Cache WordPress
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/wordpress
+          key: wordpress-${{ matrix.release }}
 
       - name: Run tests
         run: tests/run.sh ${{ matrix.wordpress }}
         env:
           BROWSER: ${{ matrix.browser }}
+          WP_CACHE: ${{ runner.temp }}/wordpress
 
-  # The one check to require in branch protection. GitHub counts a skipped
-  # check as passed, so the skipped job must not share its name.
+  # The result of every test job. GitHub counts a skipped check as passed, so
+  # the skipped job must not share its name. Don't require this check in branch
+  # protection while "paths-ignore" is set: a pull request that changes only
+  # ignored files never gets it, so it could not merge.
   passed:
     name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'All tests passed' || 'Covered by the push run' }}
     needs: [matrix, test]
