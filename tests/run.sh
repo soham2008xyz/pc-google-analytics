@@ -29,6 +29,9 @@ ok() { echo "  ok   $1"; }
 bad() { echo "  FAIL $1"; failures=$((failures + 1)); }
 has() { if grep -q -- "$3" <<<"$2"; then ok "$1"; else bad "$1"; fi; }
 hasnt() { if grep -q -- "$3" <<<"$2"; then bad "$1"; else ok "$1"; fi; }
+# Gives up on a stalled download after 20 seconds and tries again. Saves to a
+# file, since a retry in the middle of a pipe would corrupt the data.
+download() { curl -fsS --connect-timeout 10 --speed-limit 1000 --speed-time 20 --retry 4 --retry-all-errors -o "$2" "$1"; }
 site_wp() { wp --allow-root --path="$site" "$@"; }
 
 [ -x "$plugin/vendor/bin/phpunit" ] || die 'run "composer install" first'
@@ -40,18 +43,19 @@ while IFS= read -r file; do
 done < <(find "$plugin" -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*')
 
 # Set up the site.
-version=$(curl -fsS --retry 3 https://api.wordpress.org/core/stable-check/1.0/ | grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" | tr -d '"' | sort -V | tail -1)
+download https://api.wordpress.org/core/stable-check/1.0/ "$work/versions.json" || die 'WordPress version list download failed'
+version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr -d '"' | sort -V | tail -1)
 [ -n "$version" ] || die "no WordPress release found for $branch"
 echo "WordPress $version, PHP $(php -r 'echo PHP_VERSION;')"
 
 mkdir "$site"
-curl -fsS --retry 3 "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" | tar xz -C "$site" --strip-components=1 || die 'WordPress download failed'
+download "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" "$work/wordpress.tar.gz" && tar xzf "$work/wordpress.tar.gz" -C "$site" --strip-components=1 || die 'WordPress download failed'
 
 # WordPress's test library. Its tags always have three numbers: 7.2 is 7.2.0.
 tag=$version
 [[ $tag == *.*.* ]] || tag=$tag.0
 mkdir "$work/library"
-curl -fsS --retry 3 "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" | tar xz -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
+download "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" "$work/library.tar.gz" && tar xzf "$work/library.tar.gz" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
 
 php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
