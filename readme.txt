@@ -43,7 +43,7 @@ In Google Analytics, go to Admin > Data streams and click your stream. Copy the 
 
 No. Google has shut down Universal Analytics, so UA- IDs no longer collect data. Create a Google Analytics 4 property and enter its G- ID instead.
 
-For any support issues, please use the official WordPress support forums.
+For help, ask in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions).
 
 == Screenshots ==
 
