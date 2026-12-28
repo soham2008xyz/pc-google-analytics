@@ -62,7 +62,7 @@ function pc_google_analytics_front() {
 		}		
 		
 		 
-		 if(get_option('pcga_google_analytics_id')==''){
+		 if ( ! Pc_Google_Analytics_Settings::is_valid_tag_id( $analytics_id ) ) {
 		 	$flag=1; 
 		 }
 		 else if($disable_tracking=='on'){
@@ -92,15 +92,12 @@ function pc_google_analytics_front() {
 		 
 		 
         if($flag!='1'){ ?>
+	<!-- Google tag -->
+	<script async src="<?php echo esc_url( 'https://www.googletagmanager.com/gtm.js?id=' . $analytics_id ); ?>"></script>
 	<script>
-		(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-		(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-		m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-		})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
-		
-		ga('create', '<?php echo esc_attr( get_option('pcga_google_analytics_id') ); ?>', 'auto');
-		ga('send', 'pageview');
-		
-		</script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+	</script>
 <?php } }  
 add_action( 'wp_head', 'pc_google_analytics_front', 10 );

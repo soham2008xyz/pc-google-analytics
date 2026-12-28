@@ -50,6 +50,9 @@ class Pc_Google_Analytics_Settings {
 		// Add settings page to menu
 		add_action( 'admin_menu' , array( $this, 'add_menu_item' ) );
 
+		// Warn when the saved ID can no longer collect data
+		add_action( 'admin_notices', array( $this, 'invalid_id_notice' ) );
+
 		// Add settings link to plugins page
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->parent->file ) , array( $this, 'add_settings_link' ) );
 	}
@@ -60,6 +63,47 @@ class Pc_Google_Analytics_Settings {
 	 */
 	public function init_settings () {
 		$this->settings = $this->settings_fields();
+	}
+
+	/**
+	 * Check for a Google tag ID that works with Google Analytics 4
+	 * @param  mixed   $id ID to check
+	 * @return boolean     True for G- and GT- IDs
+	 */
+	public static function is_valid_tag_id ( $id ) {
+		return is_string( $id ) && 1 === preg_match( '/^GT?-[A-Z0-9]+$/D', $id );
+	}
+
+	/**
+	 * Clean the submitted ID. Keeps the saved ID if the new one is not valid.
+	 * @param  mixed  $id Submitted ID
+	 * @return string     ID to save
+	 */
+	public function sanitize_tag_id ( $id ) {
+		$id = is_string( $id ) ? strtoupper( trim( $id ) ) : '';
+
+		if ( '' === $id || self::is_valid_tag_id( $id ) ) {
+			return $id;
+		}
+
+		add_settings_error( $this->base . 'google_analytics_id', 'invalid_tag_id', __( 'Google Analytics ID not saved. Enter a Google Analytics 4 ID that starts with G- or GT-. Old UA- IDs no longer work.', 'pc-google-analytics' ) );
+
+		return get_option( $this->base . 'google_analytics_id', '' );
+	}
+
+	/**
+	 * Tell admins when the saved ID (such as an old UA- ID) cannot collect data
+	 * @return void
+	 */
+	public function invalid_id_notice () {
+		$id = get_option( $this->base . 'google_analytics_id' );
+
+		if ( ! $id || self::is_valid_tag_id( $id ) || ! current_user_can( 'manage_options' ) ) return;
+
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins', 'settings_page_' . $this->parent->_token . '_settings' ), true ) ) return;
+
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Google Analytics is not tracking visits: the saved ID is not a Google Analytics 4 ID. Google has shut down Universal Analytics (UA- IDs).', 'pc-google-analytics' ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=' . $this->parent->_token . '_settings' ) ) . '">' . esc_html__( 'Enter your G- ID', 'pc-google-analytics' ) . '</a></p></div>' . "\n";
 	}
 
 	/**
@@ -114,10 +158,11 @@ class Pc_Google_Analytics_Settings {
 				array(
 					'id' 			=> 'google_analytics_id',
 					'label'			=> __( 'Google Analytics ID' , 'pc-google-analytics' ),
-					'description'	=> __( 'Enter your google analytics tracking id', 'pc-google-analytics' ),
+					'description'	=> __( 'Enter your Google Analytics 4 measurement ID (starts with G-) or Google tag ID (starts with GT-)', 'pc-google-analytics' ),
 					'type'			=> 'text',
 					'default'		=> '',
-					'placeholder'	=> __( 'UA-########-#', 'pc-google-analytics' )
+					'placeholder'	=> __( 'G-XXXXXXXXXX', 'pc-google-analytics' ),
+					'callback'		=> array( $this, 'sanitize_tag_id' )
 				),
 				
 				array(

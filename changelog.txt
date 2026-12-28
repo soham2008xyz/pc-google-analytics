@@ -1,6 +1,8 @@
 *** PC Google Analytics Changelog ***
 
 2026.12.28 - version 1.2
+ * New - Google Analytics 4 support (G- and GT- IDs)
+ * Change - UA- IDs no longer work, as Google has shut down Universal Analytics. Enter a G- ID in the settings
  * Tweak - Tested with WordPress 7.2
  * Fix - Removed PHP 8 deprecation notices
  * Fix - Removed a PHP warning for logged-in users who have no role
