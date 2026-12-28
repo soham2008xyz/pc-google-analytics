@@ -1,0 +1,56 @@
+// Checks the settings page scripts and the tag in a real browser.
+// Needs Playwright. Run through tests/run.sh with BROWSER=1.
+const assert = require( 'assert' );
+const { chromium } = require( 'playwright' );
+
+( async () => {
+	const url = process.argv[ 2 ];
+	const browser = await chromium.launch( { args: [ '--no-proxy-server' ] } );
+	const errors = [];
+
+	const page = await browser.newPage();
+	page.on( 'pageerror', ( e ) => errors.push( e.message ) );
+	await page.goto( url + '/wp-login.php' );
+	await page.fill( '#user_login', 'admin' );
+	await page.fill( '#user_pass', 'pw' );
+	await page.click( '#wp-submit' );
+	await page.waitForURL( /wp-admin/ );
+	await page.goto( url + '/wp-admin/options-general.php?page=pc_google_analytics_settings' );
+
+	await page.click( '.color' );
+	await page.waitForSelector( '.colorpicker .farbtastic', { state: 'visible' } );
+	await page.mouse.click( 700, 5 );
+	await page.waitForSelector( '.colorpicker', { state: 'hidden' } );
+	console.log( '  ok   colour picker' );
+
+	await page.click( '.image_upload_button' );
+	await page.waitForSelector( '.media-modal', { state: 'visible' } );
+	await page.keyboard.press( 'Escape' );
+	await page.waitForSelector( '.media-modal', { state: 'hidden' } );
+	console.log( '  ok   media window' );
+
+	await page.fill( '#google_analytics_id', 'G-ABC123' );
+	await page.click( 'input[name=Submit]' );
+	await page.waitForURL( /settings-updated/ );
+	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
+	console.log( '  ok   save settings' );
+
+	const visitor = await ( await browser.newContext() ).newPage();
+	visitor.on( 'pageerror', ( e ) => errors.push( e.message ) );
+	const requests = [];
+	await visitor.route( /googletagmanager/, ( route ) => {
+		requests.push( route.request().url() );
+		route.fulfill( { contentType: 'text/javascript', body: '' } );
+	} );
+	await visitor.goto( url + '/' );
+	assert.deepStrictEqual( requests, [ 'https://www.googletagmanager.com/gtm.js?id=G-ABC123' ] );
+	assert.strictEqual( await visitor.evaluate( () => window.dataLayer[ 0 ][ 0 ] ), 'js' );
+	console.log( '  ok   tag loads for visitors' );
+
+	assert.deepStrictEqual( errors, [] );
+	console.log( '  ok   no script errors' );
+	await browser.close();
+} )().catch( ( e ) => {
+	console.log( '  FAIL browser: ' + e.message );
+	process.exit( 1 );
+} );
