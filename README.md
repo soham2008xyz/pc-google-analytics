@@ -4,11 +4,11 @@
 [![Latest release](https://img.shields.io/github/v/release/soham2008xyz/pc-google-analytics)](https://github.com/soham2008xyz/pc-google-analytics/releases/latest)
 [![WordPress 5.9+](https://img.shields.io/badge/WordPress-5.9%2B-21759B?logo=wordpress&logoColor=white)](#requirements)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white)](#requirements)
-[![jQuery](https://img.shields.io/badge/jQuery-0769AD?logo=jquery&logoColor=white)](assets/js/settings.js)
+[![jQuery](https://img.shields.io/badge/jQuery-0769AD?logo=jquery&logoColor=white)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/assets/js/settings.js)
 [![Google Analytics 4](https://img.shields.io/badge/Google%20Analytics-4-E37400?logo=googleanalytics&logoColor=white)](#settings)
 [![Composer](https://img.shields.io/badge/Composer-885630?logo=composer&logoColor=white)](#with-composer)
-[![PHPUnit 9.6](https://img.shields.io/badge/PHPUnit-9.6-3C9CD7)](tests/README.md)
-[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
+[![PHPUnit 9.6](https://img.shields.io/badge/PHPUnit-9.6-3C9CD7)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE)
 
 A small WordPress plugin that adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
@@ -17,8 +17,7 @@ A small WordPress plugin that adds the Google tag to your site. Enter your Googl
 - Turns tracking off with one checkbox, and keeps your ID
 - Warns you if the saved ID is an old `UA-` one, which Google has shut down
 
-> [!NOTE]
-> This is a fork. praveenchauhan1984 wrote the original plugin and has since abandoned it, and WordPress.org closed its listing in 2017. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
+> **Note:** This is a fork. praveenchauhan1984 wrote the original plugin and has since abandoned it, and WordPress.org closed its listing in 2017. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
 
 ![The settings page](screenshot-1.png)
 
@@ -84,7 +83,7 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 } );
 ```
 
-[`class-pc-google-analytics-admin-api.php`](includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
+[`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
 
 ## Development
 
@@ -110,7 +109,7 @@ composer install
 tests/run.sh 7.2
 ```
 
-The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
+The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
 For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the plugin zip, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
 
@@ -120,4 +119,4 @@ Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-g
 
 ## Credits and license
 
-Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
+Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE) or later. See the [changelog](https://github.com/soham2008xyz/pc-google-analytics/blob/master/changelog.txt) for what's new.
