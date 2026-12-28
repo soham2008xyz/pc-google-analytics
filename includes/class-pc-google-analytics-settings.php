@@ -7,7 +7,7 @@ class Pc_Google_Analytics_Settings {
 	/**
 	 * Roles that are not tracked until the settings are saved.
 	 * @var 	array
-	 * @since 	1.3
+	 * @since 	1.3.1
 	 */
 	const DEFAULT_EXCLUDED_ROLES = array( 'administrator' );
 
