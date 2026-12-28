@@ -4,6 +4,9 @@
 # tests/phpunit, then tests the plugin over HTTP.
 #
 # Usage: tests/run.sh 7.2     (uses the newest 7.2.x release)
+#        tests/run.sh 7.2 --filter test_paths
+#                             (runs only the PHPUnit tests that match, and
+#                             skips the HTTP and browser tests)
 #
 # Needs php (with mysqli), wp (WP-CLI), curl and a MySQL or MariaDB server.
 # Run "composer install" first.
@@ -15,7 +18,13 @@
 
 set -uo pipefail
 
-branch=${1:?Usage: tests/run.sh WORDPRESS_BRANCH}
+usage='Usage: tests/run.sh WORDPRESS_BRANCH [--filter PATTERN]'
+branch=${1:?$usage}
+filter=
+if [ $# -gt 1 ]; then
+	[ $# -eq 3 ] && [ "$2" = --filter ] && [ -n "$3" ] || { echo "$usage" >&2; exit 1; }
+	filter=$3
+fi
 export DB_HOST=${DB_HOST:-127.0.0.1} DB_USER=${DB_USER:-root} DB_PASSWORD=${DB_PASSWORD:-root} DB_NAME=${DB_NAME:-pcga_test}
 port=${PORT:-8765}
 url=http://127.0.0.1:$port
@@ -85,7 +94,13 @@ cp -r "$plugin"/*.php "$plugin/includes" "$plugin/assets" "$plugin/lang" "$site/
 
 # PHPUnit runs before log-diagnostics.php is in place: some of its tests cause
 # notices on purpose.
-( cd "$plugin" && WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ) || bad 'PHPUnit'
+( cd "$plugin" && WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ${filter:+--fail-on-empty-test-suite --filter "$filter"} ) || bad 'PHPUnit'
+
+if [ -n "$filter" ]; then
+	echo "$failures failed (HTTP and browser tests skipped)"
+	[ "$failures" -eq 0 ]
+	exit
+fi
 
 cp "$plugin/tests/log-diagnostics.php" "$site/wp-content/mu-plugins/"
 log=$site/wp-content/diagnostics.log

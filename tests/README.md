@@ -10,6 +10,8 @@ You need PHP with `mysqli` and `gd`, WP-CLI, curl, and MySQL or MariaDB. Run `co
 
 The script **drops and recreates** the database named in `DB_NAME` (`pcga_test` by default). It logs in with `DB_HOST`, `DB_USER` and `DB_PASSWORD`, which default to `127.0.0.1`, `root` and `root`.
 
+To run only some of the PHPUnit tests, add `--filter` and a class or method name, such as `tests/run.sh 7.2 --filter test_paths`. This skips the HTTP and browser tests.
+
 Set `WP_CACHE` to a folder to keep the WordPress downloads there and reuse them on the next run.
 
 ## Versions

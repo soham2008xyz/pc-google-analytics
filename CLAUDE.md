@@ -23,20 +23,11 @@ There is no linter; `tests/run.sh` runs `php -l` on every PHP file.
 
 ### Run a single test
 
-`tests/run.sh` has no filter option, and PHPUnit doesn't run without the variables below. Do one full run with a known `TMPDIR`, then reuse the WordPress it leaves there. The run ends by uninstalling the plugin, so copy it back, and copy it again after each code change:
-
 ```sh
-export TMPDIR=/tmp/pcga; mkdir -p $TMPDIR; tests/run.sh 7.2
-
-work=$(ls -td $TMPDIR/tmp.*/ | head -1)
-dest=$work/site/wp-content/plugins/pc-google-analytics
-mkdir -p $dest && cp -r *.php includes assets lang $dest/
-DB_HOST=127.0.0.1 DB_USER=root DB_PASSWORD=root DB_NAME=pcga_test \
-WP_TESTS_DIR=$work/library WP_CORE_DIR=$work/site \
-vendor/bin/phpunit --do-not-cache-result --filter test_prints_the_google_tag
+WP_CACHE=/tmp/wordpress tests/run.sh 7.2 --filter test_prints_the_google_tag
 ```
 
-Use `--filter` with a class (`Test_Tag`) or method. Passing a file path fails, because the file names don't match the class names.
+This skips the HTTP and browser tests. The filter takes a class (`Test_Tag`) or method name. PHPUnit doesn't run on its own, as it needs the WordPress that `tests/run.sh` sets up.
 
 ## Architecture
 
