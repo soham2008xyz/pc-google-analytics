@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new feature or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe the problem, and why the plugin can't solve it today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What should the plugin do?
+      description: If it needs a new setting, say what it does and what its default should be.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else have you tried?
+      description: For example, another plugin, or the `pc_google_analytics_settings_fields` filter.
