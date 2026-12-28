@@ -6,7 +6,7 @@
 2. **HTTP:** activates the plugin, saves settings, checks the tag and uninstalls. Any PHP or WordPress notice from the plugin is a failure.
 3. **Browser** (`tests/browser.js`, only with `BROWSER=1`): checks the settings page scripts in Chromium.
 
-You need PHP with `mysqli` and `gd`, WP-CLI, curl, and MySQL or MariaDB. Run `composer install` first. `docker compose -f tests/compose.yml up -d` starts MariaDB if you have Docker. The browser tests also need Playwright: run `npm install --prefix tests`, then `tests/node_modules/.bin/playwright install chromium`.
+You need PHP with `mysqli` and `gd`, WP-CLI, curl, and MySQL or MariaDB. Run `composer install` first. `docker compose -f tests/compose.yml up -d` starts MariaDB if you have Docker. The browser tests also need Playwright: run `npm ci --prefix tests`, then `tests/node_modules/.bin/playwright install chromium`.
 
 The script **drops and recreates** the database named in `DB_NAME` (`pcga_test` by default). It logs in with `DB_HOST`, `DB_USER` and `DB_PASSWORD`, which default to `127.0.0.1`, `root` and `root`.
 
