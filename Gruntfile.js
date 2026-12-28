@@ -20,22 +20,10 @@ module.exports = function( grunt ){
 					ext: '.min.js'
 				}]
 			}
-		},
-
-		// Minify again when a script changes.
-		watch: {
-			js: {
-				files: [
-					'assets/js/*.js',
-					'!assets/js/*.min.js'
-				],
-				tasks: ['uglify']
-			}
 		}
 	});
 
 	grunt.loadNpmTasks( 'grunt-contrib-uglify' );
-	grunt.loadNpmTasks( 'grunt-contrib-watch' );
 
 	grunt.registerTask( 'default', [ 'uglify' ] );
 };

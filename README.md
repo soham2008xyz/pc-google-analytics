@@ -98,7 +98,7 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 After you edit `assets/js/settings.js`, build the minified copy:
 
 ```sh
-npm install
+npm ci
 npx grunt
 ```
 
