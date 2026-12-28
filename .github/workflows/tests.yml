@@ -62,8 +62,15 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mysqli, gd
-          tools: composer, wp-cli
+          tools: composer
           coverage: none
+
+      # setup-php does not retry this download, and carries on when it fails.
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
+          wp --version
 
       - name: Install PHPUnit
         run: composer install --no-interaction --no-progress

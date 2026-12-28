@@ -10,11 +10,9 @@ updates:
     schedule:
       interval: "weekly"
     ignore:
-      # WordPress's test library needs PHPUnit 9 and Polyfills 1.
+      # WordPress's test library needs PHPUnit 9.
       - dependency-name: "phpunit/phpunit"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "yoast/phpunit-polyfills"
-        update-types: ["version-update:semver-major"]
+        versions: [">=10"]
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/" # Location of package manifests
     schedule:
