@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in the plugin doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Leave out passwords, keys and anything else you want to keep private.
+
+        Before you report a missing tag, check that:
+        - your ID starts with `G-` or `GT-`. Google has shut down `UA-` IDs.
+        - **Disable Tracking** is off.
+        - you are logged out. The plugin skips administrators by default.
+        - you have cleared any page cache.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: Say what happened and what you expected. Add screenshots if they help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to Settings > Google Analytics
+        2. ...
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Shown on the Plugins page.
+      placeholder: "1.3"
+    validations:
+      required: true
+
+  - type: input
+    id: wordpress-version
+    attributes:
+      label: WordPress version
+      description: Shown under Tools > Site Health > Info. The plugin needs 5.9 or later.
+      placeholder: "7.2"
+    validations:
+      required: true
+
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      description: On the same page, under Server. The plugin needs 7.4 or later.
+      placeholder: "8.3"
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: Theme and other plugins
+      description: List your theme and any cache, cookie consent or other analytics plugins. Does the bug remain with a default theme and other plugins off?
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors
+      description: Paste any errors from the PHP log, `wp-content/debug.log` or the browser console.
+      render: text
