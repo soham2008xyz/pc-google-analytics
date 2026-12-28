@@ -1,6 +1,9 @@
 {
 	"name": "pc-google-analytics",
 	"private": true,
+	"scripts": {
+		"zip": "grunt && bash bin/build-zip.sh"
+	},
 	"devDependencies": {
 		"grunt": "~1.6.1",
 		"grunt-contrib-uglify": "~5.2.2"
