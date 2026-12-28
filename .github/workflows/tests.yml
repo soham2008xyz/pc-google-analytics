@@ -80,9 +80,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
 
-  # The one check to require in branch protection.
+  # The one check to require in branch protection. GitHub counts a skipped
+  # check as passed, so the skipped job must not share its name.
   passed:
-    name: All tests passed
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'All tests passed' || 'Covered by the push run' }}
     needs: [matrix, test]
     if: always() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
