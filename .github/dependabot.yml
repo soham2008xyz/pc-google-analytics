@@ -12,10 +12,23 @@ updates:
       - dependency-name: "phpunit/phpunit"
         versions: [">=10"]
 
+  # Build tools in "/", Playwright in "/tests".
   - package-ecosystem: "npm"
-    directory: "/"
+    directories:
+      - "/"
+      - "/tests"
     schedule:
       interval: "weekly"
+
+  # MariaDB in tests/compose.yml.
+  - package-ecosystem: "docker-compose"
+    directory: "/tests"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Stay on 10.11.
+      - dependency-name: "mariadb"
+        versions: [">=10.12"]
 
   # "/" also covers .github/workflows.
   - package-ecosystem: "github-actions"
