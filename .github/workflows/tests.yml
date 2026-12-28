@@ -14,7 +14,8 @@ on:
       - .claude/**
       - .github/ISSUE_TEMPLATE/**
       - .github/dependabot.yml
-      # Build tools for assets/js, which the tests don't use.
+      # Build tools, which the tests don't use.
+      - bin/**
       - package.json
       - package-lock.json
       - Gruntfile.js
