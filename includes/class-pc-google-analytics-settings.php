@@ -5,6 +5,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class Pc_Google_Analytics_Settings {
 
 	/**
+	 * Roles that are not tracked until the settings are saved.
+	 * @var 	array
+	 * @since 	1.3
+	 */
+	const DEFAULT_EXCLUDED_ROLES = array( 'administrator' );
+
+	/**
 	 * The single instance of Pc_Google_Analytics_Settings.
 	 * @var 	object
 	 * @access  private
@@ -179,7 +186,7 @@ class Pc_Google_Analytics_Settings {
 					'description'	=> __( 'Check if you want to disable tracking of some users by role', 'pc-google-analytics' ),
 					'type'			=> 'checkbox_multi',
 					'options'		=> array( 'administrator' => 'Administrator', 'author' => 'Author', 'contributor' => 'Contributor', 'editor' => 'Editor','subscriber'=>'Subscriber' ),
-					'default'		=> array( 'administrator' )
+					'default'		=> self::DEFAULT_EXCLUDED_ROLES
 				)
 			)
 		);

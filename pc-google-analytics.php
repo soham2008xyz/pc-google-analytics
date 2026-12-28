@@ -46,23 +46,12 @@ Pc_Google_Analytics();
 
 function pc_google_analytics_front() { 
          $flag=0;
-		 $role='';
-		 $user_ID = get_current_user_id();		 
 		 $analytics_id=  get_option( 'pcga_google_analytics_id' );
 		
-		 $exclude_users=get_option('pcga_exclude_users');
+		 $exclude_users=get_option( 'pcga_exclude_users', Pc_Google_Analytics_Settings::DEFAULT_EXCLUDED_ROLES );
 		 $disable_tracking=get_option('pcga_disable_tracking');
 		
 		
-		if ( is_user_logged_in() ) { 
-			$user = new WP_User( $user_ID );
-			if ( !empty( $user->roles ) && is_array( $user->roles ) ) {
-				foreach ( $user->roles as $role )
-					 $role;
-			}
-		}		
-		
-		 
 		 if ( ! Pc_Google_Analytics_Settings::is_valid_tag_id( $analytics_id ) ) {
 		 	$flag=1; 
 		 }
@@ -72,20 +61,10 @@ function pc_google_analytics_front() {
 		 
 		 if(!empty($exclude_users) && is_array($exclude_users) && is_user_logged_in()){
 		 
-			 if (in_array('administrator',$exclude_users) && $role=='administrator' ) {
-				$flag=1; 
-			 }
-			 else if (in_array('author',$exclude_users) && $role=='author' ) {
-				$flag=1; 
-			 }
-			 else if (in_array('contributor',$exclude_users) && $role=='contributor' ) {
-				$flag=1; 
-			 }
-			 else if (in_array('editor',$exclude_users) && $role=='editor' ) {
-				$flag=1; 
-			 }
-			 else if (in_array('subscriber',$exclude_users) && $role=='subscriber' ) {
-				$flag=1; 
+			 foreach ( wp_get_current_user()->roles as $role ) {
+				if ( in_array( $role, $exclude_users, true ) ) {
+					$flag=1;
+				}
 			 }
 		 }
 		 
