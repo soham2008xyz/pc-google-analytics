@@ -33,6 +33,8 @@ site_wp() { wp --allow-root --path="$site" "$@"; }
 
 [ -x "$plugin/vendor/bin/phpunit" ] || die 'run "composer install" first'
 
+for command in php wp curl; do command -v "$command" >/dev/null || die "$command is not installed"; done
+
 while IFS= read -r file; do
 	php -d display_errors=1 -d error_reporting=-1 -l "$file" | grep -v '^No syntax errors' && bad "syntax: $file"
 done < <(find "$plugin" -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*')
