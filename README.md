@@ -19,9 +19,29 @@ A small WordPress plugin that adds the Google tag to your site. Enter your Googl
 
 ## Install
 
-1. Copy this repository to `wp-content/plugins/pc-google-analytics`.
-2. Activate **Google Analytics for WordPress** on the Plugins page.
-3. Go to **Settings > Google Analytics** and enter your ID.
+Install the plugin from GitHub. You can't get it from the WordPress.org plugin directory, which closed the listing after the original author abandoned the plugin.
+
+### With the zip
+
+1. Download `pc-google-analytics-<version>.zip` from the [latest release](https://github.com/soham2008xyz/pc-google-analytics/releases/latest). Don't use the "Source code" files.
+2. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the zip and click **Install Now**.
+
+### With Composer
+
+In your site's root folder, run:
+
+```sh
+composer config repositories.pc-google-analytics vcs https://github.com/soham2008xyz/pc-google-analytics
+composer config allow-plugins.composer/installers true
+composer require soham2008xyz/pc-google-analytics
+```
+
+Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless your project sets another path.
+
+### Set it up
+
+1. Activate **Google Analytics for WordPress** on the Plugins page.
+2. Go to **Settings > Google Analytics** and enter your ID.
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
@@ -82,7 +102,7 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the plugin zip, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 

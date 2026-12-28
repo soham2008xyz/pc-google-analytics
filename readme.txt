@@ -27,9 +27,23 @@ To suggest a feature, open an issue on [GitHub](https://github.com/soham2008xyz/
 
 == Installation ==
 
-1. Upload `pc-google-analytics` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Goto the Settings > Google Analytics to change setting
+Install the plugin from GitHub. You can't get it from the WordPress.org plugin directory, which closed the listing after the original author abandoned the plugin.
+
+With the zip:
+
+1. Download `pc-google-analytics-<version>.zip` from the [latest release](https://github.com/soham2008xyz/pc-google-analytics/releases/latest). Don't use the "Source code" files.
+2. In WordPress, go to Plugins > Add New > Upload Plugin, choose the zip and click Install Now.
+
+With Composer, run these in your site's root folder:
+
+    composer config repositories.pc-google-analytics vcs https://github.com/soham2008xyz/pc-google-analytics
+    composer config allow-plugins.composer/installers true
+    composer require soham2008xyz/pc-google-analytics
+
+Then set it up:
+
+1. Activate the plugin through the 'Plugins' menu in WordPress.
+2. Go to Settings > Google Analytics and enter your ID.
 
 
 == Frequently Asked Questions ==
