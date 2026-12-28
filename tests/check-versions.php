@@ -6,14 +6,21 @@
  * Usage: php tests/check-versions.php
  */
 
+// Tries up to five times, as GitHub's file server sometimes answers with an error.
 function fetch_json( $url ) {
-	$json = file_get_contents( $url );
-	$data = false === $json ? null : json_decode( $json, true );
-	if ( ! is_array( $data ) || ! $data ) {
-		fwrite( STDERR, "Could not read $url\n" );
-		exit( 2 );
+	$context = stream_context_create( array( 'http' => array( 'timeout' => 20 ) ) );
+	for ( $attempt = 1; $attempt <= 5; $attempt++ ) {
+		if ( $attempt > 1 ) {
+			sleep( 2 ** ( $attempt - 2 ) );
+		}
+		$json = file_get_contents( $url, false, $context );
+		$data = false === $json ? null : json_decode( $json, true );
+		if ( is_array( $data ) && $data ) {
+			return $data;
+		}
 	}
-	return $data;
+	fwrite( STDERR, "Could not read $url\n" );
+	exit( 2 );
 }
 
 $header = file_get_contents( dirname( __DIR__ ) . '/pc-google-analytics.php' );
