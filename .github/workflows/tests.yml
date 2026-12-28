@@ -44,23 +44,28 @@ jobs:
         with:
           persist-credentials: false
 
-      # One job for each pair in tests/versions.json. The newest pair also runs
-      # the browser tests. It takes longest, so it starts first. "release" is
-      # the newest release of each WordPress version, for the cache key.
+      # Splits the pairs in tests/versions.json into jobs that share a PHP
+      # version and hold up to five WordPress versions, newest first. This keeps
+      # the run within GitHub's limit of 20 jobs at once. The newest pair also
+      # runs the browser tests. "releases" is the newest release of each
+      # WordPress version, for the cache key.
       - id: read
         run: |
           curl -fsS --max-time 20 --retry 4 --retry-all-errors -o "$RUNNER_TEMP/releases.json" https://api.wordpress.org/core/stable-check/1.0/
           include=$(jq -ce --slurpfile releases "$RUNNER_TEMP/releases.json" '
-            [to_entries[] | .key as $wordpress
-              | ($releases[0] | keys | map(select(. == $wordpress or startswith($wordpress + "."))) | max_by(split(".") | map(tonumber))) as $release
-              | .value[] | {wordpress: $wordpress, php: ., release: $release}]
-            | last.browser = "1" | reverse' tests/versions.json)
+            def newest: . as $wordpress | $releases[0] | keys
+              | map(select(. == $wordpress or startswith($wordpress + "."))) | max_by(split(".") | map(tonumber));
+            [(to_entries | reverse) as $all | range(0; $all | length; 5) as $start | $all[$start:$start + 5] as $group
+              | ([$group[].value[]] | unique[]) as $php
+              | [$group[] | select(.value | index($php)) | .key] as $wordpress
+              | {php: $php, wordpress: ($wordpress | join(" ")), label: ($wordpress | join(", ")), releases: ($wordpress | map(newest) | join("-"))}]
+            | sort_by(.php | split(".") | map(-tonumber)) | first.browser = "1"' tests/versions.json)
           echo "include=$include" >> "$GITHUB_OUTPUT"
           database=$(docker compose -f tests/compose.yml config --images)
           echo "database=$database" >> "$GITHUB_OUTPUT"
 
   test:
-    name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}${{ matrix.browser && ', browser' || '' }}
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.label }}${{ matrix.browser && ', browser' || '' }}
     needs: matrix
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -133,12 +138,33 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/wordpress
-          key: wordpress-${{ matrix.release }}
+          key: wordpress-${{ matrix.releases }}
 
+      # Tests every version even when one fails. Each gets its own database and
+      # port, so nothing left over from one can affect the next.
       - name: Run tests
-        run: tests/run.sh ${{ matrix.wordpress }}
+        run: |
+          failed=0
+          port=8765
+          for version in $WORDPRESS; do
+            echo "::group::WordPress $version"
+            result=0
+            BROWSER=$browser DB_NAME=pcga_test_$port PORT=$port tests/run.sh "$version" || result=1
+            echo "::endgroup::"
+            if [ "$result" = 0 ]; then
+              echo "WordPress $version passed"
+            else
+              echo "::error::WordPress $version, PHP $PHP failed"
+              failed=1
+            fi
+            browser=
+            port=$((port + 1))
+          done
+          exit "$failed"
         env:
-          BROWSER: ${{ matrix.browser }}
+          WORDPRESS: ${{ matrix.wordpress }}
+          PHP: ${{ matrix.php }}
+          browser: ${{ matrix.browser }}
           WP_CACHE: ${{ runner.temp }}/wordpress
 
   # The result of every test job. GitHub counts a skipped check as passed, so
