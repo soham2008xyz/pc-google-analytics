@@ -91,6 +91,17 @@ class Test_Tag extends WP_UnitTestCase {
 		}, self::ALL_ROLES );
 	}
 
+	/** @dataProvider data_role_pairs */
+	public function test_any_excluded_role_counts_for_a_user_with_several( $first, $second ) {
+		$this->log_in( $first )->add_role( $second );
+		update_option( 'pcga_exclude_users', array( 'editor' ) );
+		$this->assertNotTracked();
+	}
+
+	public static function data_role_pairs() {
+		return array( array( 'editor', 'author' ), array( 'author', 'editor' ) );
+	}
+
 	public function test_other_roles_are_tracked_before_the_roles_are_saved() {
 		$this->log_in( 'editor' );
 		$this->assertTracked();
