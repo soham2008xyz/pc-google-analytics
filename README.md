@@ -1,11 +1,24 @@
 # PC Google Analytics
 
+[![Tests](https://github.com/soham2008xyz/pc-google-analytics/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/soham2008xyz/pc-google-analytics/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/soham2008xyz/pc-google-analytics)](https://github.com/soham2008xyz/pc-google-analytics/releases/latest)
+[![WordPress 5.9+](https://img.shields.io/badge/WordPress-5.9%2B-21759B?logo=wordpress&logoColor=white)](#requirements)
+[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white)](#requirements)
+[![jQuery](https://img.shields.io/badge/jQuery-0769AD?logo=jquery&logoColor=white)](assets/js/settings.js)
+[![Google Analytics 4](https://img.shields.io/badge/Google%20Analytics-4-E37400?logo=googleanalytics&logoColor=white)](#settings)
+[![Composer](https://img.shields.io/badge/Composer-885630?logo=composer&logoColor=white)](#with-composer)
+[![PHPUnit 9.6](https://img.shields.io/badge/PHPUnit-9.6-3C9CD7)](tests/README.md)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
+
 A small WordPress plugin that adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
 - Takes Google Analytics 4 IDs (`G-`) and Google tag IDs (`GT-`)
 - Skips logged-in users by role, and leaves out administrators by default
 - Turns tracking off with one checkbox, and keeps your ID
 - Warns you if the saved ID is an old `UA-` one, which Google has shut down
+
+> [!NOTE]
+> This is a fork. praveenchauhan1984 wrote the original plugin and has since abandoned it, and WordPress.org closed its listing in 2017. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
 
 ![The settings page](screenshot-1.png)
 
@@ -16,9 +29,29 @@ A small WordPress plugin that adds the Google tag to your site. Enter your Googl
 
 ## Install
 
-1. Copy this repository to `wp-content/plugins/pc-google-analytics`.
-2. Activate **Google Analytics for WordPress** on the Plugins page.
-3. Go to **Settings > Google Analytics** and enter your ID.
+Install the plugin from GitHub. You can't get it from the WordPress.org plugin directory, which closed the listing after the original author abandoned the plugin.
+
+### With the zip
+
+1. Download `pc-google-analytics-<version>.zip` from the [latest release](https://github.com/soham2008xyz/pc-google-analytics/releases/latest). Don't use the "Source code" files.
+2. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the zip and click **Install Now**.
+
+### With Composer
+
+In your site's root folder, run:
+
+```sh
+composer config repositories.pc-google-analytics vcs https://github.com/soham2008xyz/pc-google-analytics
+composer config allow-plugins.composer/installers true
+composer require soham2008xyz/pc-google-analytics
+```
+
+Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless your project sets another path.
+
+### Set it up
+
+1. Activate **Google Analytics for WordPress** on the Plugins page.
+2. Go to **Settings > Google Analytics** and enter your ID.
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
@@ -79,8 +112,12 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` is the page for WordPress.org.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the plugin zip, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
+
+## Support
+
+Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). Report bugs and suggest features in the [GitHub issues](https://github.com/soham2008xyz/pc-google-analytics/issues).
 
 ## Credits and license
 
-By [praveenchauhan1984](http://lifesoftwares.com/), built from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
+Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.

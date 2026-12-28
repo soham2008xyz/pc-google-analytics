@@ -1,7 +1,6 @@
 === Google Analytics === 
-Contributors: praveenchauhan1984
+Contributors: renderbit, praveenchauhan1984
 Tags: analyticator, analytics, analytics dashboard, anlytics, api, Audience Overview, autotrack, better google analytics, charts, counter, dashboard, demographics, Easy Analytics, ga, GA code, gogle, google, google analytic, google analytics, google analytics autotrack, google analytics dashboard, Google analytics for wordpress, Google Analytics Manager, google analytics plugin, Google Analytics tracking code, google analytics widget, head, hit, hit counter, hits website, install analytics, interests, javascript, keywords, marketing, pageview counter, pageviews, reports, Simple analytics, stats, stats counter, statscounter, statistic, track, tracker, tracking, tracking code, universal tracking, Visit, visitor tracker, Web Statistics, web stats, website visitors, wordpress analytics, WSAnalytics
-Donate link: https://www.paypal.me/chauhansaab
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -22,16 +21,29 @@ Features of the plugins
 
 *   Enables Google Analytics for your site.
 
-If you still think that some features are missing then suggest me I will be happy to add those features to the plugin. Your suggestions are always appreciated.
+This is a fork. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin and has since abandoned it. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
 
-
-[Author's site](http://lifesoftwares.com/)
+To suggest a feature, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues).
 
 == Installation ==
 
-1. Upload `pc-google-analytics` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Goto the Settings > Google Analytics to change setting
+Install the plugin from GitHub. You can't get it from the WordPress.org plugin directory, which closed the listing after the original author abandoned the plugin.
+
+With the zip:
+
+1. Download `pc-google-analytics-<version>.zip` from the [latest release](https://github.com/soham2008xyz/pc-google-analytics/releases/latest). Don't use the "Source code" files.
+2. In WordPress, go to Plugins > Add New > Upload Plugin, choose the zip and click Install Now.
+
+With Composer, run these in your site's root folder:
+
+    composer config repositories.pc-google-analytics vcs https://github.com/soham2008xyz/pc-google-analytics
+    composer config allow-plugins.composer/installers true
+    composer require soham2008xyz/pc-google-analytics
+
+Then set it up:
+
+1. Activate the plugin through the 'Plugins' menu in WordPress.
+2. Go to Settings > Google Analytics and enter your ID.
 
 
 == Frequently Asked Questions ==
@@ -43,7 +55,9 @@ In Google Analytics, go to Admin > Data streams and click your stream. Copy the 
 
 No. Google has shut down Universal Analytics, so UA- IDs no longer collect data. Create a Google Analytics 4 property and enter its G- ID instead.
 
-For any support issues, please use the official WordPress support forums.
+= Where can I get support? =
+
+Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). To report a bug, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.
 
 == Screenshots ==
 
