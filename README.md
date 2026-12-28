@@ -79,7 +79,7 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` is the page for WordPress.org.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` describes the plugin in WordPress.org's format.
 
 ## Credits and license
 

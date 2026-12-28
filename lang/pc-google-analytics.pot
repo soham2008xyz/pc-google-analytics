@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PC Google Analytics 1.0\n"
-"Report-Msgid-Bugs-To: http://wordpress.org/tag/PC-Google-Analytics\n"
+"Report-Msgid-Bugs-To: https://github.com/soham2008xyz/pc-google-analytics/issues\n"
 "POT-Creation-Date: 2014-04-07 11:28:06+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Google Analytics for WordPress
- * Plugin URI: https://wordpress.org/plugins/pc-google-analytics/
+ * Plugin URI: https://github.com/soham2008xyz/pc-google-analytics
  * Description: This Google Analytics for WordPress plugin adds and enables Google Analytics tracking code on your website.
  * Version: 1.3
  * Author: praveenchauhan1984
