@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a branch stops the run for its previous push, except on master.
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 # Pushes already cover pull requests from this repository, so every job skips
 # the pull_request event unless it comes from a fork.
 jobs:
