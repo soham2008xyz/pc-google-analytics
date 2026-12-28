@@ -1,4 +1,4 @@
-# Copyright (C) 2014 WordPress Plugin Template
+# Copyright (C) 2016 PC Google Analytics
 # This file is distributed under the same license as the PC Google Analytics package.
 msgid ""
 msgstr ""

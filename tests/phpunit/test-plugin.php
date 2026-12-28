@@ -1,6 +1,6 @@
 <?php
 /**
- * Pc_Google_Analytics: start-up, scripts and styles, activation, versions.
+ * Pc_Google_Analytics: start-up, activation, versions.
  */
 class Test_Plugin extends WP_UnitTestCase {
 
@@ -10,11 +10,6 @@ class Test_Plugin extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		$this->plugin = Pc_Google_Analytics();
-	}
-
-	public function tear_down() {
-		set_current_screen( 'front' );
-		parent::tear_down();
 	}
 
 	public function test_is_a_single_instance() {
@@ -27,29 +22,6 @@ class Test_Plugin extends WP_UnitTestCase {
 	public function test_paths() {
 		$this->assertSame( WP_PLUGIN_DIR . '/pc-google-analytics/assets', $this->plugin->assets_dir );
 		$this->assertSame( plugins_url( '/assets/', $this->plugin->file ), $this->plugin->assets_url );
-	}
-
-	/** @dataProvider data_assets */
-	public function test_loads_scripts_and_styles( $hook, $area ) {
-		set_current_screen( 'admin' === $area ? 'dashboard' : 'front' );
-		do_action( $hook, '' );
-		$handle = 'pc_google_analytics-' . $area;
-		$this->assertTrue( wp_style_is( $handle ) );
-		$this->assertTrue( wp_script_is( $handle ) );
-
-		$urls = array( wp_styles()->registered[ $handle ]->src, wp_scripts()->registered[ $handle ]->src );
-		foreach ( $urls as $url ) {
-			$this->assertStringStartsWith( $this->plugin->assets_url, $url );
-			$this->assertFileExists( $this->plugin->assets_dir . '/' . substr( $url, strlen( $this->plugin->assets_url ) ) );
-		}
-		$this->assertSame( $this->plugin->_version, wp_scripts()->registered[ $handle ]->ver );
-	}
-
-	public static function data_assets() {
-		return array(
-			'front end'  => array( 'wp_enqueue_scripts', 'frontend' ),
-			'admin area' => array( 'admin_enqueue_scripts', 'admin' ),
-		);
 	}
 
 	public function test_activation_saves_the_version() {

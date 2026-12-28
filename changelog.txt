@@ -8,6 +8,7 @@
  * Fix - Users with several roles are no longer tracked when any one of their roles is excluded
  * Fix - Administrators are no longer tracked before the settings are first saved, as the settings page shows
  * Fix - Saved text is now escaped in textarea fields
+ * Tweak - Removed empty scripts and styles that loaded on every page
 
 2026.12.28 - version 1.2
  * New - Google Analytics 4 support (G- and GT- IDs)

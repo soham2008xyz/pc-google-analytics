@@ -128,13 +128,11 @@ class Pc_Google_Analytics_Settings {
 	 */
 	public function settings_assets () {
 
-		// We're including the farbtastic script & styles here because they're needed for the colour picker
-		// If you're not including a colour picker field then you can leave these calls out as well as the farbtastic dependency for the wpt-admin-js script below
+		// For colour fields added with the pc_google_analytics_settings_fields filter
 		wp_enqueue_style( 'farbtastic' );
     	wp_enqueue_script( 'farbtastic' );
 
-    	// We're including the WP media scripts here because they're needed for the image upload field
-    	// If you're not including an image upload then you can leave this function call out
+    	// For image fields added with the same filter
     	wp_enqueue_media();
 
     	wp_register_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', array( 'farbtastic', 'jquery' ), '1.0.0' );
