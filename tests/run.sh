@@ -10,6 +10,7 @@
 # DROPS AND RECREATES the database named in DB_NAME.
 #
 # Settings: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, PORT.
+# WP_CACHE names a folder that keeps the WordPress downloads for the next run.
 # BROWSER=1 also runs tests/browser.js, which needs Playwright.
 
 set -uo pipefail
@@ -20,6 +21,7 @@ port=${PORT:-8765}
 url=http://127.0.0.1:$port
 plugin=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
+cache=${WP_CACHE:-$work/cache}
 site=$work/site
 export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
 failures=0
@@ -32,6 +34,11 @@ hasnt() { if grep -q -- "$3" <<<"$2"; then bad "$1"; else ok "$1"; fi; }
 # Gives up on a stalled download after 20 seconds and tries again. Saves to a
 # file, since a retry in the middle of a pipe would corrupt the data.
 download() { curl -fsS --connect-timeout 10 --speed-limit 1000 --speed-time 20 --retry 4 --retry-all-errors -o "$2" "$1"; }
+# Prints the path of a download in the cache, fetching it only when missing.
+cached() {
+	[ -f "$cache/$2" ] || { mkdir -p "$cache" && download "$1" "$work/$2" && mv "$work/$2" "$cache/$2"; } || return
+	echo "$cache/$2"
+}
 site_wp() { wp --allow-root --path="$site" "$@"; }
 
 [ -x "$plugin/vendor/bin/phpunit" ] || die 'run "composer install" first'
@@ -49,13 +56,13 @@ version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr 
 echo "WordPress $version, PHP $(php -r 'echo PHP_VERSION;')"
 
 mkdir "$site"
-download "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" "$work/wordpress.tar.gz" && tar xzf "$work/wordpress.tar.gz" -C "$site" --strip-components=1 || die 'WordPress download failed'
+archive=$(cached "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" "wordpress-$version.tar.gz") && tar xzf "$archive" -C "$site" --strip-components=1 || die 'WordPress download failed'
 
 # WordPress's test library. Its tags always have three numbers: 7.2 is 7.2.0.
 tag=$version
 [[ $tag == *.*.* ]] || tag=$tag.0
 mkdir "$work/library"
-download "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" "$work/library.tar.gz" && tar xzf "$work/library.tar.gz" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
+archive=$(cached "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" "library-$tag.tar.gz") && tar xzf "$archive" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
 
 php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
