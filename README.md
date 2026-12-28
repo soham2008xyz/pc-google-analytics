@@ -110,4 +110,4 @@ Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-g
 
 ## Credits and license
 
-Maintained by [Renderbit Technologies](https://www.renderbit.com) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
+Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
