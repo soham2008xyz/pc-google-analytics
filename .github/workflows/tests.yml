@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       include: ${{ steps.read.outputs.include }}
+      database: ${{ steps.read.outputs.database }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,6 +34,8 @@ jobs:
         run: |
           include=$(jq -ce '[to_entries[] | .key as $wordpress | .value[] | {wordpress: $wordpress, php: .}] | last.browser = "1"' tests/versions.json)
           echo "include=$include" >> "$GITHUB_OUTPUT"
+          database=$(docker compose -f tests/compose.yml config --images)
+          echo "database=$database" >> "$GITHUB_OUTPUT"
 
   test:
     name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}${{ matrix.browser && ', browser' || '' }}
@@ -45,7 +48,7 @@ jobs:
         include: ${{ fromJSON(needs.matrix.outputs.include) }}
     services:
       db:
-        image: mariadb:10.11
+        image: ${{ needs.matrix.outputs.database }}
         env:
           MARIADB_ROOT_PASSWORD: root
         ports:
@@ -78,9 +81,8 @@ jobs:
       - name: Install Playwright
         if: matrix.browser
         run: |
-          npm install --no-save --prefix "$RUNNER_TEMP/playwright" playwright@1.63.0
-          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
-          echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
+          npm install --no-package-lock --prefix tests
+          tests/node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run tests
         run: tests/run.sh ${{ matrix.wordpress }}

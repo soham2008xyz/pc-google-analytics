@@ -1,0 +1,8 @@
+# The database for the tests. GitHub Actions reads the image version from here.
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:3306:3306"

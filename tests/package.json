@@ -1,0 +1,7 @@
+{
+	"name": "pc-google-analytics-tests",
+	"private": true,
+	"devDependencies": {
+		"playwright": "1.63.0"
+	}
+}

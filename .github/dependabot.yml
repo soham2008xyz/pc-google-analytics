@@ -12,8 +12,17 @@ updates:
       - dependency-name: "phpunit/phpunit"
         versions: [">=10"]
 
+  # Build tools in "/", Playwright in "/tests".
   - package-ecosystem: "npm"
-    directory: "/"
+    directories:
+      - "/"
+      - "/tests"
+    schedule:
+      interval: "weekly"
+
+  # MariaDB in tests/compose.yml.
+  - package-ecosystem: "docker-compose"
+    directory: "/tests"
     schedule:
       interval: "weekly"
 
