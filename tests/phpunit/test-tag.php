@@ -102,6 +102,12 @@ class Test_Tag extends WP_UnitTestCase {
 		return array( array( 'editor', 'author' ), array( 'author', 'editor' ) );
 	}
 
+	/** The settings page ticks Administrator until the settings are saved. */
+	public function test_administrators_are_excluded_before_the_roles_are_saved() {
+		$this->log_in( 'administrator' );
+		$this->assertNotTracked();
+	}
+
 	public function test_other_roles_are_tracked_before_the_roles_are_saved() {
 		$this->log_in( 'editor' );
 		$this->assertTracked();

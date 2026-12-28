@@ -48,7 +48,7 @@ function pc_google_analytics_front() {
          $flag=0;
 		 $analytics_id=  get_option( 'pcga_google_analytics_id' );
 		
-		 $exclude_users=get_option('pcga_exclude_users');
+		 $exclude_users=get_option( 'pcga_exclude_users', Pc_Google_Analytics_Settings::DEFAULT_EXCLUDED_ROLES );
 		 $disable_tracking=get_option('pcga_disable_tracking');
 		
 		
