@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Help with setup
-    url: https://github.com/soham2008xyz/pc-google-analytics#install
-    about: Read how to install the plugin and find your ID.
+    url: https://github.com/soham2008xyz/pc-google-analytics/discussions
+    about: Ask in GitHub Discussions.
   - name: Security problem
     url: https://github.com/soham2008xyz/pc-google-analytics/security/advisories/new
     about: Report it in private. Please don't open a public issue.
