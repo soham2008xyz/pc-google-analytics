@@ -30,11 +30,23 @@ msgid "Google Analytics ID"
 msgstr ""
 
 #: includes/class-pc-google-analytics-settings.php:117
-msgid "Enter your google analytics tracking id"
+msgid "Enter your Google Analytics 4 measurement ID (starts with G-) or Google tag ID (starts with GT-)"
 msgstr ""
 
 #: includes/class-pc-google-analytics-settings.php:120
-msgid "UA-########-#"
+msgid "G-XXXXXXXXXX"
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "Google Analytics ID not saved. Enter a Google Analytics 4 ID that starts with G- or GT-. Old UA- IDs no longer work."
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "Google Analytics is not tracking visits: the saved ID is not a Google Analytics 4 ID. Google has shut down Universal Analytics (UA- IDs)."
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "Enter your G- ID"
 msgstr ""
 
 #: includes/class-pc-google-analytics-settings.php:125
