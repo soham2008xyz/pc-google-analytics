@@ -31,9 +31,10 @@ ok() { echo "  ok   $1"; }
 bad() { echo "  FAIL $1"; failures=$((failures + 1)); }
 has() { if grep -q -- "$3" <<<"$2"; then ok "$1"; else bad "$1"; fi; }
 hasnt() { if grep -q -- "$3" <<<"$2"; then bad "$1"; else ok "$1"; fi; }
-# Gives up on a stalled download after 20 seconds and tries again. Saves to a
+# Gives up on a download that stays below 250 KB/s for 20 seconds, and tries
+# again. A slow download once held up a CI job until it timed out. Saves to a
 # file, since a retry in the middle of a pipe would corrupt the data.
-download() { curl -fsS --connect-timeout 10 --speed-limit 1000 --speed-time 20 --retry 4 --retry-all-errors -o "$2" "$1"; }
+download() { curl -fsS --connect-timeout 10 --speed-limit 250000 --speed-time 20 --retry 4 --retry-all-errors -o "$2" "$1"; }
 # Prints the path of a download in the cache, fetching it only when missing.
 cached() {
 	[ -f "$cache/$2" ] || { mkdir -p "$cache" && download "$1" "$work/$2" && mv "$work/$2" "$cache/$2"; } || return
