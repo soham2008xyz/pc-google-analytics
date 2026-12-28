@@ -6,8 +6,9 @@
  * Version: 1.2
  * Author: praveenchauhan1984
  * Author URI: http://lifesoftwares.com/
- * Requires at least: 3.0
+ * Requires at least: 5.9
  * Tested up to: 7.2
+ * Requires PHP: 7.4
  *
  * Text Domain: pc-google-analytics
  * Domain Path: /lang/
@@ -18,11 +19,11 @@
 if ( ! defined( 'ABSPATH' ) ) exit;         
 
 // Load plugin class files
-require_once( 'includes/class-pc-google-analytics.php' );
-require_once( 'includes/class-pc-google-analytics-settings.php' );
+require_once( __DIR__ . '/includes/class-pc-google-analytics.php' );
+require_once( __DIR__ . '/includes/class-pc-google-analytics-settings.php' );
 
 // Load plugin libraries
-require_once( 'includes/lib/class-pc-google-analytics-admin-api.php' );
+require_once( __DIR__ . '/includes/lib/class-pc-google-analytics-admin-api.php' );
 
 /**
  * Returns the main instance of Pc_Google_Analytics to prevent the need to use globals.
@@ -69,7 +70,7 @@ function pc_google_analytics_front() {
 		 	$flag=1; 
 		 }
 		 
-		 if(!empty($exclude_users) && is_user_logged_in()){
+		 if(!empty($exclude_users) && is_array($exclude_users) && is_user_logged_in()){
 		 
 			 if (in_array('administrator',$exclude_users) && $role=='administrator' ) {
 				$flag=1; 

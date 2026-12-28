@@ -1,0 +1,71 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}${{ matrix.browser && ', browser' || '' }}
+    # Pushes already cover pull requests from this repository, so only run
+    # the pull_request event for forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest and newest PHP for each recent WordPress version, and every
+        # PHP version for the current one. See
+        # https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/
+        wordpress: ['7.2']
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+        include:
+          - { wordpress: '7.2', php: '8.5', browser: '1' }
+          - { wordpress: '7.1', php: '7.4' }
+          - { wordpress: '7.1', php: '8.5' }
+          - { wordpress: '7.0', php: '7.4' }
+          - { wordpress: '7.0', php: '8.5' }
+          - { wordpress: '6.9', php: '7.4' }
+          - { wordpress: '6.9', php: '8.5' }
+          - { wordpress: '6.8', php: '8.4' }
+          - { wordpress: '6.6', php: '8.3' }
+          - { wordpress: '6.4', php: '8.3' }
+          - { wordpress: '6.0', php: '8.1' }
+          - { wordpress: '5.9', php: '7.4' }
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+
+      - name: Install Playwright
+        if: matrix.browser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/playwright" playwright@1.63.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: tests/run.sh ${{ matrix.wordpress }}
+        env:
+          BROWSER: ${{ matrix.browser }}

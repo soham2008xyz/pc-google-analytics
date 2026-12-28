@@ -2,8 +2,9 @@
 Contributors: praveenchauhan1984
 Tags: analyticator, analytics, analytics dashboard, anlytics, api, Audience Overview, autotrack, better google analytics, charts, counter, dashboard, demographics, Easy Analytics, ga, GA code, gogle, google, google analytic, google analytics, google analytics autotrack, google analytics dashboard, Google analytics for wordpress, Google Analytics Manager, google analytics plugin, Google Analytics tracking code, google analytics widget, head, hit, hit counter, hits website, install analytics, interests, javascript, keywords, marketing, pageview counter, pageviews, reports, Simple analytics, stats, stats counter, statscounter, statistic, track, tracker, tracking, tracking code, universal tracking, Visit, visitor tracker, Web Statistics, web stats, website visitors, wordpress analytics, WSAnalytics
 Donate link: https://www.paypal.me/chauhansaab
-Requires at least: 3.0
+Requires at least: 5.9
 Tested up to: 7.2
+Requires PHP: 7.4
 Stable tag: 1.2
 License: GPLv2 or later
 
