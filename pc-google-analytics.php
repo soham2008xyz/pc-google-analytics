@@ -69,7 +69,7 @@ function pc_google_analytics_front() {
 		 	$flag=1; 
 		 }
 		 
-		 if(!empty($exclude_users) && is_user_logged_in()){
+		 if(!empty($exclude_users) && is_array($exclude_users) && is_user_logged_in()){
 		 
 			 if (in_array('administrator',$exclude_users) && $role=='administrator' ) {
 				$flag=1; 

@@ -7,6 +7,8 @@
  * Fix - Removed PHP 8 deprecation notices
  * Fix - Removed a PHP warning for logged-in users who have no role
  * Fix - Translations now load on the init hook
+ * Fix - Fixed a PHP 8 fatal error on the settings page when a multi-select field has no saved value
+ * Fix - Fixed a PHP 8 fatal error for logged-in users when the excluded roles option is not a list
 
 2016.02.01 - version 1.1
  * New - Added Support for localization
