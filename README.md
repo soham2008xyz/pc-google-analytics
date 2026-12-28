@@ -1,5 +1,15 @@
 # PC Google Analytics
 
+[![Tests](https://github.com/soham2008xyz/pc-google-analytics/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/soham2008xyz/pc-google-analytics/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/soham2008xyz/pc-google-analytics)](https://github.com/soham2008xyz/pc-google-analytics/releases/latest)
+[![WordPress 5.9+](https://img.shields.io/badge/WordPress-5.9%2B-21759B?logo=wordpress&logoColor=white)](#requirements)
+[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white)](#requirements)
+[![jQuery](https://img.shields.io/badge/jQuery-0769AD?logo=jquery&logoColor=white)](assets/js/settings.js)
+[![Google Analytics 4](https://img.shields.io/badge/Google%20Analytics-4-E37400?logo=googleanalytics&logoColor=white)](#settings)
+[![Composer](https://img.shields.io/badge/Composer-885630?logo=composer&logoColor=white)](#with-composer)
+[![PHPUnit 9.6](https://img.shields.io/badge/PHPUnit-9.6-3C9CD7)](tests/README.md)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
+
 A small WordPress plugin that adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
 - Takes Google Analytics 4 IDs (`G-`) and Google tag IDs (`GT-`)
