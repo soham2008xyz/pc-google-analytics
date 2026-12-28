@@ -29,11 +29,28 @@ const { chromium } = require( 'playwright' );
 	await page.waitForSelector( '.media-modal', { state: 'hidden' } );
 	console.log( '  ok   media window' );
 
+	await page.evaluate( () => {
+		document.querySelector( '.image_data_field' ).value = '7';
+	} );
+	await page.click( '.image_delete_button' );
+	assert.strictEqual( await page.inputValue( '.image_data_field' ), '' );
+	assert.strictEqual( await page.locator( '.image_preview' ).count(), 0 );
+	console.log( '  ok   remove image' );
+
 	await page.fill( '#google_analytics_id', 'G-ABC123' );
 	await page.click( 'input[name=Submit]' );
 	await page.waitForURL( /settings-updated/ );
 	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
 	console.log( '  ok   save settings' );
+
+	await page.click( '.nav-tab:text-is("Extra")' );
+	await page.fill( '#test_extra', 'hello' );
+	await page.click( 'input[name=Submit]' );
+	await page.waitForURL( /settings-updated/ );
+	assert.strictEqual( await page.inputValue( '#test_extra' ), 'hello' );
+	await page.click( '.nav-tab >> nth=0' );
+	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
+	console.log( '  ok   saving one tab keeps the others' );
 
 	const visitor = await ( await browser.newContext() ).newPage();
 	visitor.on( 'pageerror', ( e ) => errors.push( e.message ) );

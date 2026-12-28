@@ -1,0 +1,293 @@
+<?php
+/**
+ * Pc_Google_Analytics_Settings: ID checks, saving, notices and the page.
+ */
+class Test_Settings extends WP_UnitTestCase {
+
+	const PAGE = 'pc_google_analytics_settings';
+
+	/** @var Pc_Google_Analytics_Settings */
+	private $settings;
+
+	public function set_up() {
+		parent::set_up();
+		$plugin = Pc_Google_Analytics();
+		// WordPress only sets this up in the admin area.
+		$plugin->admin  = new Pc_Google_Analytics_Admin_API();
+		$this->settings = $plugin->settings;
+		$this->settings->init_settings();
+		$_SERVER['REQUEST_URI'] = '/wp-admin/options-general.php?page=' . self::PAGE;
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+	}
+
+	public function tear_down() {
+		global $wp_settings_errors, $wp_settings_sections, $wp_settings_fields;
+
+		foreach ( array_keys( get_registered_settings() ) as $option ) {
+			if ( 0 === strpos( $option, 'pcga_' ) ) {
+				unregister_setting( self::PAGE, $option );
+			}
+		}
+		$wp_settings_errors = array();
+		unset( $wp_settings_sections[ self::PAGE ], $wp_settings_fields[ self::PAGE ] );
+		$_SERVER['REQUEST_URI'] = '';
+		unset( $_GET['tab'], $_POST['tab'], $_GET['settings-updated'] );
+		set_current_screen( 'front' );
+		Pc_Google_Analytics()->admin = null;
+		parent::tear_down();
+		$this->settings->init_settings();
+	}
+
+	private function add_second_section() {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['extra'] = array(
+				'title'       => 'Extra',
+				'description' => 'More settings',
+				'fields'      => array(
+					array( 'id' => 'extra_field', 'label' => 'Extra field', 'description' => '', 'type' => 'text', 'placeholder' => '' ),
+				),
+			);
+			return $settings;
+		} );
+		$this->settings->init_settings();
+	}
+
+	private function registered_options() {
+		$names = array_filter( array_keys( get_registered_settings() ), function ( $name ) {
+			return 0 === strpos( $name, 'pcga_' );
+		} );
+		sort( $names );
+		return $names;
+	}
+
+	/** @dataProvider data_ids */
+	public function test_is_valid_tag_id( $id, $valid ) {
+		$this->assertSame( $valid, Pc_Google_Analytics_Settings::is_valid_tag_id( $id ) );
+	}
+
+	public static function data_ids() {
+		return array(
+			'G-'            => array( 'G-ABC123', true ),
+			'GT-'           => array( 'GT-ABC123', true ),
+			'UA-'           => array( 'UA-12345-1', false ),
+			'GTM-'          => array( 'GTM-ABC123', false ),
+			'lower case'    => array( 'g-abc123', false ),
+			'prefix only'   => array( 'G-', false ),
+			'space'         => array( 'G-ABC 123', false ),
+			'final newline' => array( "G-ABC123\n", false ),
+			'markup'        => array( 'G-ABC"><script>', false ),
+			'empty'         => array( '', false ),
+			'false'         => array( false, false ),
+			'null'          => array( null, false ),
+			'number'        => array( 123, false ),
+			'list'          => array( array( 'G-ABC123' ), false ),
+		);
+	}
+
+	/** @dataProvider data_accepted_ids */
+	public function test_sanitize_accepts_and_tidies( $submitted, $saved ) {
+		$this->assertSame( $saved, $this->settings->sanitize_tag_id( $submitted ) );
+		$this->assertSame( array(), get_settings_errors( 'pcga_google_analytics_id' ) );
+	}
+
+	public static function data_accepted_ids() {
+		return array(
+			'valid'                 => array( 'G-ABC123', 'G-ABC123' ),
+			'lower case and spaces' => array( " gt-abc123 \n", 'GT-ABC123' ),
+			'empty'                 => array( '', '' ),
+			'only spaces'           => array( '  ', '' ),
+			'list'                  => array( array( 'G-ABC123' ), '' ),
+			'null'                  => array( null, '' ),
+		);
+	}
+
+	public function test_sanitize_keeps_the_saved_id_and_explains_when_refusing() {
+		update_option( 'pcga_google_analytics_id', 'G-OLD' );
+
+		$this->assertSame( 'G-OLD', $this->settings->sanitize_tag_id( 'UA-12345-1' ) );
+
+		$errors = get_settings_errors( 'pcga_google_analytics_id' );
+		$this->assertCount( 1, $errors );
+		$this->assertSame( 'invalid_tag_id', $errors[0]['code'] );
+	}
+
+	public function test_sanitize_returns_empty_when_refusing_with_nothing_saved() {
+		$this->assertSame( '', $this->settings->sanitize_tag_id( 'UA-12345-1' ) );
+	}
+
+	public function test_saving_the_option_runs_the_id_check() {
+		$this->settings->register_settings();
+
+		update_option( 'pcga_google_analytics_id', ' g-new ' );
+		$this->assertSame( 'G-NEW', get_option( 'pcga_google_analytics_id' ) );
+
+		update_option( 'pcga_google_analytics_id', 'UA-12345-1' );
+		$this->assertSame( 'G-NEW', get_option( 'pcga_google_analytics_id' ) );
+	}
+
+	public function test_registers_its_options_and_fields() {
+		global $wp_settings_fields;
+		$this->settings->register_settings();
+
+		$this->assertSame( array( 'pcga_disable_tracking', 'pcga_exclude_users', 'pcga_google_analytics_id' ), $this->registered_options() );
+		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
+	}
+
+	public function test_only_the_first_section_is_registered_without_a_tab() {
+		$this->add_second_section();
+		$this->settings->register_settings();
+		$this->assertNotContains( 'pcga_extra_field', $this->registered_options() );
+		$this->assertContains( 'pcga_google_analytics_id', $this->registered_options() );
+	}
+
+	/** Otherwise saving one tab would clear the options on the others. */
+	public function test_only_the_open_tab_is_registered() {
+		$this->add_second_section();
+		$_GET['tab'] = 'extra';
+		$this->settings->register_settings();
+		$this->assertSame( array( 'pcga_extra_field' ), $this->registered_options() );
+	}
+
+	public function test_the_submitted_tab_wins_over_the_one_in_the_address() {
+		$this->add_second_section();
+		$_GET['tab']  = 'standard';
+		$_POST['tab'] = 'extra';
+		$this->settings->register_settings();
+		$this->assertSame( array( 'pcga_extra_field' ), $this->registered_options() );
+	}
+
+	public function test_page_shows_every_field_and_the_saved_id() {
+		update_option( 'pcga_google_analytics_id', 'G-ABC123' );
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+
+		$this->assertStringContainsString( 'name="pcga_google_analytics_id" placeholder="G-XXXXXXXXXX" value="G-ABC123"', $html );
+		$this->assertStringContainsString( 'name="pcga_disable_tracking"', $html );
+		$this->assertSame( 5, substr_count( $html, 'name="pcga_exclude_users[]"' ) );
+		$this->assertStringContainsString( 'name="_wpnonce"', $html );
+		$this->assertMatchesRegularExpression( '/name=.option_page. value=.pc_google_analytics_settings./', $html );
+		$this->assertStringNotContainsString( 'nav-tab', $html );
+	}
+
+	public function test_page_ticks_administrator_by_default() {
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertMatchesRegularExpression( '/checked=\S+\s+name="pcga_exclude_users\[\]" value="administrator"/', $html );
+		$this->assertSame( 1, preg_match_all( '/checked=/', $html ) );
+	}
+
+	public function test_page_shows_tabs_for_several_sections() {
+		$this->add_second_section();
+		$_GET['tab']              = 'extra';
+		$_GET['settings-updated'] = 'true';
+		$_SERVER['REQUEST_URI']   = '/wp-admin/options-general.php?page=' . self::PAGE . '&tab=extra&settings-updated=true';
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+
+		$this->assertSame( 1, substr_count( $html, 'nav-tab-active' ) );
+		$this->assertStringContainsString( 'class="nav-tab nav-tab-active">Extra</a>', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="tab" value="extra" />', $html );
+		$this->assertStringContainsString( 'More settings', $html );
+		$this->assertStringContainsString( 'name="pcga_extra_field"', $html );
+		$this->assertStringNotContainsString( 'name="pcga_google_analytics_id"', $html );
+		preg_match_all( '/href="([^"]*)" class="nav-tab/', $html, $links );
+		$this->assertCount( 2, $links[1] );
+		$this->assertStringNotContainsString( 'settings-updated', implode( $links[1] ) );
+	}
+
+	public function test_first_tab_is_active_by_default() {
+		$this->add_second_section();
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertMatchesRegularExpression( '/tab=standard" class="nav-tab nav-tab-active"/', $html );
+		$this->assertSame( 1, substr_count( $html, 'nav-tab-active' ) );
+	}
+
+	public function test_page_escapes_the_tab() {
+		$_GET['tab'] = '"><script>alert(1)</script>';
+		$html        = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertStringNotContainsString( '<script>', $html );
+	}
+
+	public function test_menu_item_needs_manage_options() {
+		global $submenu;
+		$old = $submenu;
+		$this->settings->add_menu_item();
+		$items = array_values( array_filter( $submenu['options-general.php'], function ( $item ) {
+			return self::PAGE === $item[2];
+		} ) );
+		$submenu = $old;
+
+		$this->assertCount( 1, $items );
+		$this->assertSame( 'manage_options', $items[0][1] );
+	}
+
+	public function test_adds_a_settings_link_after_the_others() {
+		$links = apply_filters( 'plugin_action_links_pc-google-analytics/pc-google-analytics.php', array( 'first' ) );
+		$this->assertCount( 2, $links );
+		$this->assertSame( 'first', $links[0] );
+		$this->assertStringContainsString( 'options-general.php?page=' . self::PAGE, $links[1] );
+	}
+
+	/** @dataProvider data_notice_screens */
+	public function test_warns_about_an_old_id_on_relevant_screens( $screen, $shown ) {
+		update_option( 'pcga_google_analytics_id', 'UA-12345-1' );
+		set_current_screen( $screen );
+		$html = get_echo( array( $this->settings, 'invalid_id_notice' ) );
+		if ( $shown ) {
+			$this->assertStringContainsString( 'notice-warning', $html );
+			$this->assertStringContainsString( 'page=' . self::PAGE, $html );
+		} else {
+			$this->assertSame( '', $html );
+		}
+	}
+
+	public static function data_notice_screens() {
+		return array(
+			array( 'dashboard', true ),
+			array( 'plugins', true ),
+			array( 'settings_page_' . self::PAGE, true ),
+			array( 'edit-post', false ),
+		);
+	}
+
+	/** @dataProvider data_fine_ids */
+	public function test_does_not_warn_when_the_id_is_fine_or_empty( $id ) {
+		update_option( 'pcga_google_analytics_id', $id );
+		set_current_screen( 'dashboard' );
+		$this->assertSame( '', get_echo( array( $this->settings, 'invalid_id_notice' ) ) );
+	}
+
+	public static function data_fine_ids() {
+		return array( array( '' ), array( 'G-ABC123' ), array( 'GT-ABC123' ) );
+	}
+
+	public function test_does_not_warn_users_who_cannot_fix_it() {
+		update_option( 'pcga_google_analytics_id', 'UA-12345-1' );
+		set_current_screen( 'dashboard' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( '', get_echo( array( $this->settings, 'invalid_id_notice' ) ) );
+	}
+
+	public function test_loads_the_settings_page_scripts() {
+		$this->settings->settings_assets();
+		$this->assertTrue( wp_script_is( 'pc_google_analytics-settings-js' ) );
+		$this->assertTrue( wp_script_is( 'farbtastic' ) );
+		$this->assertTrue( wp_style_is( 'farbtastic' ) );
+		$this->assertTrue( wp_script_is( 'media-editor' ) );
+	}
+
+	public function test_is_a_single_instance() {
+		$this->assertSame( $this->settings, Pc_Google_Analytics_Settings::instance( Pc_Google_Analytics() ) );
+	}
+
+	public function test_cloning_is_refused() {
+		$this->setExpectedIncorrectUsage( '__clone' );
+		clone $this->settings;
+	}
+
+	public function test_unserializing_is_refused() {
+		$this->setExpectedIncorrectUsage( '__wakeup' );
+		$this->settings->__wakeup();
+	}
+}

@@ -1,0 +1,15 @@
+# Tests
+
+`tests/run.sh 7.2` installs the newest WordPress 7.2.x in a temporary folder and tests the plugin on it:
+
+1. **PHPUnit** (`tests/phpunit`): tests each class with WordPress's own test library.
+2. **HTTP:** activates the plugin, saves settings, checks the tag and uninstalls. Any PHP or WordPress notice from the plugin is a failure.
+3. **Browser** (`tests/browser.js`, only with `BROWSER=1`): checks the settings page scripts in Chromium.
+
+You need PHP with `mysqli` and `gd`, WP-CLI, curl, and MySQL or MariaDB. Run `composer install` first. The browser tests also need Playwright.
+
+The script **drops and recreates** the database named in `DB_NAME` (`pcga_test` by default). It logs in with `DB_HOST`, `DB_USER` and `DB_PASSWORD`, which default to `127.0.0.1`, `root` and `root`.
+
+## Versions
+
+GitHub Actions runs one job for each WordPress and PHP pair in `tests/versions.json`. The list holds every pair WordPress supports, from the plugin's minimum versions up. `php tests/check-versions.php` compares it with WordPress's own list, and fails on GitHub when they differ. To fix that, edit `tests/versions.json`.

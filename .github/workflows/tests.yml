@@ -7,35 +7,37 @@ on:
 permissions:
   contents: read
 
+# Pushes already cover pull requests from this repository, so every job skips
+# the pull_request event unless it comes from a fork.
 jobs:
+  matrix:
+    name: Read versions
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      include: ${{ steps.read.outputs.include }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # One job for each pair in tests/versions.json. The newest pair also runs
+      # the browser tests.
+      - id: read
+        run: |
+          include=$(jq -ce '[to_entries[] | .key as $wordpress | .value[] | {wordpress: $wordpress, php: .}] | last.browser = "1"' tests/versions.json)
+          echo "include=$include" >> "$GITHUB_OUTPUT"
+
   test:
     name: WordPress ${{ matrix.wordpress }}, PHP ${{ matrix.php }}${{ matrix.browser && ', browser' || '' }}
-    # Pushes already cover pull requests from this repository, so only run
-    # the pull_request event for forks.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    needs: matrix
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Oldest and newest PHP for each recent WordPress version, and every
-        # PHP version for the current one. See
-        # https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/
-        wordpress: ['7.2']
-        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
-        include:
-          - { wordpress: '7.2', php: '8.5', browser: '1' }
-          - { wordpress: '7.1', php: '7.4' }
-          - { wordpress: '7.1', php: '8.5' }
-          - { wordpress: '7.0', php: '7.4' }
-          - { wordpress: '7.0', php: '8.5' }
-          - { wordpress: '6.9', php: '7.4' }
-          - { wordpress: '6.9', php: '8.5' }
-          - { wordpress: '6.8', php: '8.4' }
-          - { wordpress: '6.6', php: '8.3' }
-          - { wordpress: '6.4', php: '8.3' }
-          - { wordpress: '6.0', php: '8.1' }
-          - { wordpress: '5.9', php: '7.4' }
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
     services:
       db:
         image: mariadb:10.11
@@ -54,9 +56,12 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mysqli
-          tools: wp-cli
+          extensions: mysqli, gd
+          tools: composer, wp-cli
           coverage: none
+
+      - name: Install PHPUnit
+        run: composer install --no-interaction --no-progress
 
       - name: Install Playwright
         if: matrix.browser
@@ -69,3 +74,29 @@ jobs:
         run: tests/run.sh ${{ matrix.wordpress }}
         env:
           BROWSER: ${{ matrix.browser }}
+
+  # The one check to require in branch protection.
+  passed:
+    name: All tests passed
+    needs: [matrix, test]
+    if: always() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.test.result }}
+
+  # Fails when WordPress adds a supported version. Not part of "All tests
+  # passed", so a WordPress release does not block unrelated work.
+  versions:
+    name: Version list is up to date
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - run: php tests/check-versions.php

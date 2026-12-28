@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 #
-# Installs WordPress in a temporary folder and tests the plugin over HTTP.
+# Installs WordPress in a temporary folder, runs the PHPUnit tests in
+# tests/phpunit, then tests the plugin over HTTP.
 #
 # Usage: tests/run.sh 7.2     (uses the newest 7.2.x release)
 #
 # Needs php (with mysqli), wp (WP-CLI), curl and a MySQL or MariaDB server.
+# Run "composer install" first.
 # DROPS AND RECREATES the database named in DB_NAME.
 #
 # Settings: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, PORT.
@@ -29,6 +31,8 @@ has() { if grep -q -- "$3" <<<"$2"; then ok "$1"; else bad "$1"; fi; }
 hasnt() { if grep -q -- "$3" <<<"$2"; then bad "$1"; else ok "$1"; fi; }
 site_wp() { wp --allow-root --path="$site" "$@"; }
 
+[ -x "$plugin/vendor/bin/phpunit" ] || die 'run "composer install" first'
+
 while IFS= read -r file; do
 	php -d display_errors=1 -d error_reporting=-1 -l "$file" | grep -v '^No syntax errors' && bad "syntax: $file"
 done < <(find "$plugin" -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*')
@@ -40,6 +44,13 @@ echo "WordPress $version, PHP $(php -r 'echo PHP_VERSION;')"
 
 mkdir "$site"
 curl -fsS --retry 3 "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" | tar xz -C "$site" --strip-components=1 || die 'WordPress download failed'
+
+# WordPress's test library. Its tags always have three numbers: 7.2 is 7.2.0.
+tag=$version
+[[ $tag == *.*.* ]] || tag=$tag.0
+mkdir "$work/library"
+curl -fsS --retry 3 "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" | tar xz -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
+
 php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
 	$db   = new mysqli( getenv( "DB_HOST" ), getenv( "DB_USER" ), getenv( "DB_PASSWORD" ) );
@@ -56,8 +67,13 @@ PHP
 site_wp core install --url="$url" --title=Test --admin_user=admin --admin_password=pw --admin_email=admin@example.org --skip-email >/dev/null || die 'WordPress install failed'
 site_wp user create editor editor@example.org --role=editor --user_pass=pw >/dev/null || die 'user setup failed'
 mkdir -p "$site/wp-content/mu-plugins" "$site/wp-content/plugins/pc-google-analytics"
-cp "$plugin/tests/log-diagnostics.php" "$site/wp-content/mu-plugins/"
 cp -r "$plugin"/*.php "$plugin/includes" "$plugin/assets" "$plugin/lang" "$site/wp-content/plugins/pc-google-analytics/"
+
+# PHPUnit runs before log-diagnostics.php is in place: some of its tests cause
+# notices on purpose.
+( cd "$plugin" && WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ) || bad 'PHPUnit'
+
+cp "$plugin/tests/log-diagnostics.php" "$site/wp-content/mu-plugins/"
 log=$site/wp-content/diagnostics.log
 : >"$log"
 
