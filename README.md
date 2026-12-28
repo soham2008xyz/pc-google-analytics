@@ -7,6 +7,9 @@ A small WordPress plugin that adds the Google tag to your site. Enter your Googl
 - Turns tracking off with one checkbox, and keeps your ID
 - Warns you if the saved ID is an old `UA-` one, which Google has shut down
 
+> [!NOTE]
+> This is a fork. praveenchauhan1984 wrote the original plugin and has since abandoned it, and WordPress.org closed its listing in 2017. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
+
 ![The settings page](screenshot-1.png)
 
 ## Requirements
@@ -79,8 +82,12 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` is the page for WordPress.org.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. `readme.txt` describes the plugin in the WordPress.org format.
+
+## Support
+
+Report bugs and suggest features in the [GitHub issues](https://github.com/soham2008xyz/pc-google-analytics/issues).
 
 ## Credits and license
 
-By [praveenchauhan1984](http://lifesoftwares.com/), built from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
+Maintained by [Renderbit Technologies](https://www.renderbit.com) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](LICENSE) or later. See the [changelog](changelog.txt) for what's new.
