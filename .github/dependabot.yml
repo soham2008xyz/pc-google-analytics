@@ -25,6 +25,10 @@ updates:
     directory: "/tests"
     schedule:
       interval: "weekly"
+    ignore:
+      # Stay on 10.11.
+      - dependency-name: "mariadb"
+        versions: [">=10.12"]
 
   # "/" also covers .github/workflows.
   - package-ecosystem: "github-actions"
