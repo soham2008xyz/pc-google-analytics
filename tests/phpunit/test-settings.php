@@ -209,6 +209,7 @@ class Test_Settings extends WP_UnitTestCase {
 		foreach ( array(
 			'pcga_google_analytics_id' => array( 'string', '' ),
 			'pcga_disable_tracking'    => array( 'string', '' ),
+			'pcga_wait_for_consent'    => array( 'string', '' ),
 			'pcga_exclude_users'       => array( 'array', array( 'administrator' ) ),
 		) as $option => $expected ) {
 			$this->assertSame( $expected, array( $registered[ $option ]['type'], $registered[ $option ]['default'] ), $option );
@@ -285,7 +286,7 @@ class Test_Settings extends WP_UnitTestCase {
 
 	public function test_saving_a_built_in_default_changed_by_the_filter_stores_it() {
 		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
-			$settings['standard']['fields'][2]['default'] = array( 'editor' );
+			$settings['standard']['fields'][3]['default'] = array( 'editor' );
 			return $settings;
 		} );
 		$this->settings->init_settings();
@@ -327,8 +328,8 @@ class Test_Settings extends WP_UnitTestCase {
 		global $wp_settings_fields;
 		$this->settings->register_settings();
 
-		$this->assertSame( array( 'pcga_disable_tracking', 'pcga_exclude_users', 'pcga_google_analytics_id' ), $this->registered_options() );
-		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
+		$this->assertSame( array( 'pcga_disable_tracking', 'pcga_exclude_users', 'pcga_google_analytics_id', 'pcga_wait_for_consent' ), $this->registered_options() );
+		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'wait_for_consent', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
 	}
 
 	public function test_added_fields_and_sections_can_leave_out_keys() {
@@ -480,7 +481,7 @@ class Test_Settings extends WP_UnitTestCase {
 		$labelled = array_filter( $wp_settings_fields[ self::PAGE ]['standard'], function ( $field ) {
 			return isset( $field['args']['label_for'] );
 		} );
-		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'color', 'select_multi' ), array_keys( $labelled ) );
+		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'wait_for_consent', 'color', 'select_multi' ), array_keys( $labelled ) );
 	}
 
 	public function test_page_ticks_administrator_by_default() {

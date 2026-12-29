@@ -2,7 +2,8 @@
 /**
  * Must-use plugin for the browser test: adds the field types that rely on the
  * settings page scripts, a second image field, a multi-select with no saved
- * value, a second tab, and a tab with an image field but no colour field.
+ * value, a second tab, a tab with an image field but no colour field, and a
+ * stand-in for the WP Consent API.
  */
 
 add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
@@ -49,3 +50,8 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 	);
 	return $settings;
 } );
+
+// Stands in for the WP Consent API plugin. browser.js adds its scripts.
+function wp_has_consent() {
+	return true;
+}
