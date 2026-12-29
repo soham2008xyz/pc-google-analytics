@@ -78,7 +78,7 @@ Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-g
 
 == Screenshots ==
 
-1. The settings page, with the Google Analytics ID, the Disable Tracking checkbox and the roles to leave out of tracking.
+1. The settings page, with the Google Analytics ID, the Disable Tracking and Wait for consent checkboxes, and the roles to leave out of tracking.
 
 == Changelog ==
 
