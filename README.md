@@ -83,7 +83,33 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 } );
 ```
 
-[`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
+Each field needs an `id` and a `type`; the plugin skips fields without them. The other keys are optional:
+
+| Key | What it does |
+| --- | --- |
+| `label` | Name shown beside the field |
+| `description` | Help text shown with the field |
+| `default` | Value shown until the option is first saved |
+| `callback` | Function that cleans the value before WordPress saves it |
+| `placeholder` | Hint shown in an empty text field |
+| `options` | Choices, as `value => label` |
+| `min`, `max` | Limits for a number |
+
+| Type | What it shows | Extra keys it uses |
+| --- | --- | --- |
+| `text`, `url`, `email`, `password`, `hidden` | Input of that type | `placeholder` |
+| `number` | Number input | `placeholder`, `min`, `max` |
+| `text_secret` | Text input that never shows the saved value | `placeholder` |
+| `textarea` | Larger text box | `placeholder` |
+| `checkbox` | One checkbox, saved as `on` when ticked | |
+| `checkbox_multi` | Checkboxes, saved as a list | `options` |
+| `radio` | Radio buttons | `options` |
+| `select` | Drop-down list | `options` |
+| `select_multi` | List with several choices, saved as a list | `options` |
+| `image` | Media library picker, saved as an attachment ID | |
+| `color` | Colour picker | |
+
+To add a tab, add a section to `$settings` under its own key. A section takes a `title` (the tab's name), a `description` and a list of `fields`, all optional.
 
 ## Development
 
