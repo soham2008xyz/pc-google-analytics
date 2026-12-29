@@ -119,7 +119,7 @@ To add a tab, add a section to `$settings` under its own key. A section takes a 
 | `includes/` | Main class, settings page and form fields |
 | `assets/js/` | Settings page script |
 | `lang/` | Translation template |
-| `bin/` | Script that builds the plugin zip |
+| `bin/` | Scripts that check a release and build the plugin zip |
 | `tests/` | PHPUnit, HTTP and browser tests |
 
 After you edit `assets/js/settings.js`, build the minified copy:
@@ -164,7 +164,7 @@ Without `--update`, the script only checks that the template lists the same stri
 
 To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the zip from `npm run zip`, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 

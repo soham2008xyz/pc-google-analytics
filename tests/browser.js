@@ -109,6 +109,8 @@ const { chromium } = require( 'playwright' );
 	console.log( '  ok   save settings' );
 
 	await page.click( '.nav-tab:text-is("Extra")' );
+	assert.strictEqual( await page.locator( 'script[src*="settings.js"], script[src*="color-picker"], script[src*="media-editor"]' ).count(), 0 );
+	console.log( '  ok   no extra scripts on a tab that needs none' );
 	await page.fill( '#test_extra', 'hello' );
 	await page.click( 'input[name=Submit]' );
 	await page.waitForURL( /settings-updated/ );
@@ -116,6 +118,12 @@ const { chromium } = require( 'playwright' );
 	await page.click( '.nav-tab >> nth=0' );
 	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
 	console.log( '  ok   saving one tab keeps the others' );
+
+	await page.click( '.nav-tab:text-is("Image")' );
+	assert.strictEqual( await page.locator( 'script[src*="color-picker"]' ).count(), 0 );
+	await page.click( '#pcga_test_only_image_button' );
+	await modal.waitFor();
+	console.log( '  ok   image field on a tab without a colour field' );
 
 	const visitor = await ( await browser.newContext() ).newPage();
 	visitor.on( 'pageerror', ( e ) => errors.push( e.message ) );

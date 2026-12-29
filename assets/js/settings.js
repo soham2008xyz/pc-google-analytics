@@ -2,7 +2,10 @@ jQuery(document).ready(function($) {
 
     /***** Colour picker *****/
 
-    $('.color').wpColorPicker();
+    // The picker loads only on tabs with a colour field.
+    $('.color').each( function() {
+        $(this).wpColorPicker();
+    });
 
 
     /***** Uploading images *****/
