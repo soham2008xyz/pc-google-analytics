@@ -168,6 +168,31 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
 	}
 
+	public function test_added_fields_and_sections_can_leave_out_keys() {
+		global $wp_settings_fields;
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['bare']  = array( 'fields' => array(
+				array( 'id' => 'short', 'type' => 'text' ),
+				array( 'type' => 'text', 'label' => 'No id' ),
+				array( 'id' => 'no_type', 'label' => 'No type' ),
+			) );
+			$settings['empty'] = array();
+			return $settings;
+		} );
+		$this->settings->init_settings();
+
+		$_GET['tab'] = 'bare';
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertSame( array( 'pcga_short' ), $this->registered_options() );
+		$this->assertSame( array( 'short' ), array_keys( $wp_settings_fields[ self::PAGE ]['bare'] ) );
+		$this->assertStringContainsString( 'name="pcga_short"', $html );
+
+		$_GET['tab'] = 'empty';
+		$this->settings->register_settings();
+		$this->assertStringContainsString( '</form>', get_echo( array( $this->settings, 'settings_page' ) ) );
+	}
+
 	public function test_only_the_first_section_is_registered_without_a_tab() {
 		$this->add_second_section();
 		$this->settings->register_settings();
@@ -399,12 +424,60 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( '', get_echo( array( $this->settings, 'invalid_id_notice' ) ) );
 	}
 
-	public function test_loads_the_settings_page_scripts() {
-		$this->settings->settings_assets();
-		$this->assertTrue( wp_script_is( 'pc_google_analytics-settings-js' ) );
-		$this->assertTrue( wp_script_is( 'farbtastic' ) );
-		$this->assertTrue( wp_style_is( 'farbtastic' ) );
-		$this->assertTrue( wp_script_is( 'media-editor' ) );
+	/** Opens an admin page with fields of the given types added to the first tab. */
+	private function load_assets( $types, $page = 'settings_page_' . self::PAGE ) {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) use ( $types ) {
+			foreach ( $types as $type ) {
+				$settings['standard']['fields'][] = array( 'id' => 'test_' . $type, 'label' => $type, 'description' => '', 'type' => $type );
+			}
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+		unset( $GLOBALS['wp_scripts'], $GLOBALS['wp_styles'] );
+		set_current_screen( $page );
+		do_action( 'admin_enqueue_scripts', $page );
+	}
+
+	private function assert_assets( $settings_js, $colour, $media ) {
+		$this->assertSame( $settings_js, wp_script_is( 'pc_google_analytics-settings-js' ) );
+		$this->assertSame( $colour, wp_script_is( 'farbtastic' ) );
+		$this->assertSame( $colour, wp_style_is( 'farbtastic' ) );
+		$this->assertSame( $media, wp_script_is( 'media-editor' ) );
+	}
+
+	/** @dataProvider data_assets */
+	public function test_loads_only_the_assets_its_fields_need( $types, $settings_js, $colour, $media ) {
+		$this->load_assets( $types );
+		$this->assert_assets( $settings_js, $colour, $media );
+	}
+
+	public static function data_assets() {
+		return array(
+			'built-in fields' => array( array(), false, false, false ),
+			'colour'          => array( array( 'color' ), true, true, false ),
+			'image'           => array( array( 'image' ), true, false, true ),
+			'both'            => array( array( 'color', 'image' ), true, true, true ),
+		);
+	}
+
+	public function test_loads_no_assets_for_fields_on_another_tab() {
+		$this->add_second_section();
+		$_GET['tab'] = 'extra';
+		$this->load_assets( array( 'color', 'image' ) );
+		$this->assert_assets( false, false, false );
+	}
+
+	public function test_loads_no_assets_on_other_admin_pages() {
+		$this->load_assets( array( 'color', 'image' ), 'options-general.php' );
+		$this->assert_assets( false, false, false );
+	}
+
+	public function test_script_uses_the_plugin_version_and_loads_in_the_footer() {
+		$this->load_assets( array( 'color' ) );
+		$script = wp_scripts()->registered['pc_google_analytics-settings-js'];
+		$this->assertSame( Pc_Google_Analytics()->_version, $script->ver );
+		$this->assertSame( 1, wp_scripts()->get_data( $script->handle, 'group' ) );
 	}
 
 	public function test_is_a_single_instance() {

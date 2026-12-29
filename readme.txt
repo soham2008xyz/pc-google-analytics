@@ -59,6 +59,12 @@ No. Google has shut down Universal Analytics, so UA- IDs no longer collect data.
 
 On the settings page, tick any role on your site, including roles that other plugins add. On multisite, super admins count as administrators.
 
+= How do I get updates? =
+
+While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
+
+Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+
 = Where can I get support? =
 
 Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). To report a bug, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.
