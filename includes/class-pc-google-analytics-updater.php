@@ -53,7 +53,7 @@ class Pc_Google_Analytics_Updater {
 		}
 		$url = esc_url( $release['url'] );
 		return (object) array(
-			'name'     => 'Google Analytics for WordPress',
+			'name'     => 'PC Google Analytics',
 			'slug'     => self::SLUG,
 			'version'  => $release['version'],
 			'homepage' => 'https://github.com/' . self::REPOSITORY,

@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Google Analytics for WordPress
+ * Plugin Name: PC Google Analytics
  * Plugin URI: https://github.com/soham2008xyz/pc-google-analytics
- * Description: This Google Analytics for WordPress plugin adds and enables Google Analytics tracking code on your website.
+ * Description: Adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
  * Version: 1.3.3
  * Author: Renderbit Technologies
  * Author URI: https://www.renderbit.com
@@ -13,7 +13,7 @@
  *
  * Text Domain: pc-google-analytics
  * Domain Path: /lang/
- * License: GPL2
+ * License: GPL-2.0-or-later
  */
 
 

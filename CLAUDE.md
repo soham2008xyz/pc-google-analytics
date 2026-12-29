@@ -58,7 +58,7 @@ Things that are easy to miss:
 
 ## Releases
 
-Set the same version in `pc-google-analytics.php` (header and `instance()` call) and `readme.txt` (`Stable tag`), and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Run `npm ci && bin/check-release.sh` to check this and that `settings.min.js` is up to date. `composer.json` has no version, as Composer reads it from the tag.
+Set the same version in `pc-google-analytics.php` (header and `instance()` call) and `readme.txt` (`Stable tag`), and add it to `changelog.txt` and to the changelog in `readme.txt`. Run `npm ci && bin/check-release.sh` to check this and that `settings.min.js` is up to date. `composer.json` has no version, as Composer reads it from the tag.
 
 After the change is on `master` and its tests pass, push a tag that is the version alone (`1.4`, not `v1.4`). `.github/workflows/release.yml` then repeats the checks, builds the zip and publishes the GitHub release, with the changelog entry as its notes. It doesn't wait for the tests. Pull requests run the same checks and build, but publish nothing. `tests/check-release.sh` tests the check script.
 
