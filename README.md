@@ -54,6 +54,12 @@ Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless you
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
+### Updates
+
+While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
+
+Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+
 ## Settings
 
 | Setting | Option name | What it does |
@@ -90,7 +96,7 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 | Path | Contents |
 | --- | --- |
 | `pc-google-analytics.php` | Plugin header, start-up and the tag itself |
-| `includes/` | Main class, settings page and form fields |
+| `includes/` | Main class, settings page, form fields and update check |
 | `assets/js/` | Settings page script |
 | `lang/` | Translation template |
 | `bin/` | Script that builds the plugin zip |
