@@ -96,7 +96,15 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'text_secret':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value=""' . $described_by . ' />' . "\n";
+				// Say that a value is saved, without showing it. A field's own callback may not keep it.
+				$hint   = '';
+				$linked = $described_by;
+				if ( ! in_array( $option, array( false, null, '' ), true ) ) {
+					$hint = isset( $field['callback'] ) ? __( 'Saved.', 'pc-google-analytics' ) : __( 'Saved. Leave empty to keep it.', 'pc-google-analytics' );
+					$hint = '<em id="' . esc_attr( $field['id'] ) . '-saved">' . esc_html( $hint ) . '</em>' . "\n";
+					$linked = ' aria-describedby="' . esc_attr( $field['id'] . '-saved' . ( $described_by ? ' ' . $description_id : '' ) ) . '"';
+				}
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value=""' . $linked . ' />' . "\n" . $hint;
 			break;
 
 			case 'textarea':
