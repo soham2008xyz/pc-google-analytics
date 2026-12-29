@@ -6,7 +6,6 @@ on:
   push:
     paths-ignore: &untested
       - '**.md'
-      - '**.pot'
       - '*.png'
       - LICENSE
       - changelog.txt
@@ -201,3 +200,22 @@ jobs:
           persist-credentials: false
 
       - run: php tests/check-versions.php
+
+  # Fails when the plugin's strings change but lang/pc-google-analytics.pot does
+  # not. Compares only the strings, not dates or the plugin version.
+  template:
+    name: Translation template is up to date
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
+
+      - run: tests/check-template.sh

@@ -49,10 +49,8 @@ Don't add lines for new code. Fix the report, or if it is wrong, add a
 		<exclude name="Squiz.Functions.MultiLineFunctionDeclaration"/>
 		<exclude name="Squiz.Strings.ConcatenationSpacing"/>
 		<exclude name="Squiz.WhiteSpace.SuperfluousWhitespace"/>
-		<exclude name="Universal.ControlStructures.DisallowLonelyIf"/>
 		<exclude name="Universal.WhiteSpace.CommaSpacing"/>
 		<exclude name="Universal.WhiteSpace.DisallowInlineTabs"/>
-		<exclude name="Universal.WhiteSpace.PrecisionAlignment"/>
 		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
 		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
 		<exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
@@ -64,10 +62,8 @@ Don't add lines for new code. Fix the report, or if it is wrong, add a
 		<exclude name="WordPress.PHP.YodaConditions"/>
 		<exclude name="WordPress.WP.EnqueuedResourceParameters.NotInFooter"/>
 
-		<!-- To do: #39 (colour fields translate their value) and #44 (empty
-		     strings and a missing text domain). -->
+		<!-- To do: #39 (colour fields translate their value). -->
 		<exclude name="WordPress.WP.I18n.MissingArgDomain"/>
-		<exclude name="WordPress.WP.I18n.NoEmptyStrings"/>
 		<exclude name="WordPress.WP.I18n.NonSingularStringLiteralText"/>
 
 		<!-- To keep: other code may use these public names. The settings hook's

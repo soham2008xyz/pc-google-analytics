@@ -111,18 +111,7 @@ class Pc_Google_Analytics {
 
 		// Handle localisation
 		add_action( 'init', array( $this, 'load_plugin_textdomain' ), 0 );
-		add_action( 'init', array( $this, 'load_localisation' ), 0 );
 	} // End __construct ()
-
-	/**
-	 * Load plugin localisation
-	 * @access  public
-	 * @since   1.0.0
-	 * @return  void
-	 */
-	public function load_localisation () {
-		load_plugin_textdomain( 'pc-google-analytics', false, dirname( plugin_basename( $this->file ) ) . '/lang/' );
-	} // End load_localisation ()
 
 	/**
 	 * Load plugin textdomain
@@ -162,7 +151,7 @@ class Pc_Google_Analytics {
 	 * @since 1.0.0
 	 */
 	public function __clone () {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?' ), esc_html( $this->_version ) );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->_version ) );
 	} // End __clone ()
 
 	/**
@@ -171,7 +160,7 @@ class Pc_Google_Analytics {
 	 * @since 1.0.0
 	 */
 	public function __wakeup () {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?' ), esc_html( $this->_version ) );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->_version ) );
 	} // End __wakeup ()
 
 	/**
