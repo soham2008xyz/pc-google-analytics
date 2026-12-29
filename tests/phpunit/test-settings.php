@@ -288,6 +288,38 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'nav-tab', $html );
 	}
 
+	public function test_page_has_one_main_heading_and_labels_its_fields() {
+		$this->add_second_section();
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+
+		$this->assertStringContainsString( '<h1>Google Analytics Settings</h1>', $html );
+		$this->assertSame( 1, substr_count( $html, '<h1' ) );
+		$this->assertStringNotContainsString( '<h2', $html );
+		$this->assertMatchesRegularExpression( '#<nav class="nav-tab-wrapper" aria-label="[^"]+">.*</nav>#s', $html );
+		$this->assertStringContainsString( '<label for="google_analytics_id">Google Analytics ID</label>', $html );
+		$this->assertStringContainsString( '<label for="disable_tracking">Disable Tracking</label>', $html );
+		$this->assertStringContainsString( '<legend class="screen-reader-text"><span>Exclude Users From Tracking by role</span></legend>', $html );
+		$this->assertMatchesRegularExpression( '/<input id="google_analytics_id"[^>]* class="regular-text"/', $html );
+	}
+
+	public function test_only_single_inputs_get_a_label_for() {
+		global $wp_settings_fields;
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			foreach ( array( 'color', 'select_multi', 'radio', 'image', 'hidden' ) as $type ) {
+				$settings['standard']['fields'][] = array( 'id' => $type, 'label' => $type, 'description' => '', 'type' => $type );
+			}
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+
+		$labelled = array_filter( $wp_settings_fields[ self::PAGE ]['standard'], function ( $field ) {
+			return isset( $field['args']['label_for'] );
+		} );
+		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'color', 'select_multi' ), array_keys( $labelled ) );
+	}
+
 	public function test_page_ticks_administrator_by_default() {
 		$this->settings->register_settings();
 		$html = get_echo( array( $this->settings, 'settings_page' ) );

@@ -17,6 +17,20 @@ const { chromium } = require( 'playwright' );
 	await page.waitForURL( /wp-admin/ );
 	await page.goto( url + '/wp-admin/options-general.php?page=pc_google_analytics_settings' );
 
+	// Finds each field by the name and description a screen reader would read.
+	const id = page.getByRole( 'textbox', { name: 'Google Analytics ID', exact: true } );
+	assert.strictEqual( await id.getAttribute( 'id' ), 'google_analytics_id' );
+	assert.match( await id.evaluate( ( input ) => document.getElementById( input.getAttribute( 'aria-describedby' ) ).textContent ), /measurement ID/ );
+	assert.ok( ( await id.boundingBox() ).width > 300, 'ID field is wide enough' );
+	const roles = page.getByRole( 'group', { name: 'Exclude Users From Tracking by role', exact: true } );
+	assert.strictEqual( await roles.getByRole( 'checkbox' ).count(), 5 );
+	assert.strictEqual( await page.getByRole( 'heading', { level: 1 } ).count(), 1 );
+	assert.strictEqual( await page.locator( 'nav.nav-tab-wrapper .nav-tab' ).count(), 3 );
+	for ( const name of [ 'Disable Tracking', 'color', 'select_multi' ] ) {
+		assert.strictEqual( await page.getByLabel( name, { exact: true } ).count(), 1, name );
+	}
+	console.log( '  ok   headings, labels and descriptions' );
+
 	// By keyboard alone: open the picker, type a colour, move the handle, close it.
 	await page.focus( '.wp-color-result' );
 	await page.keyboard.press( 'Enter' );
