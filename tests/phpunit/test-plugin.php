@@ -68,7 +68,6 @@ class Test_Plugin extends WP_UnitTestCase {
 
 		$this->assertSame( $header, $readme );
 		$this->assertSame( $header['version'], $this->plugin->_version );
-		$this->assertSame( $header['version'], $composer['version'] );
 		$this->assertSame( '>=' . $header['php'], $composer['require']['php'] );
 	}
 

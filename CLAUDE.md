@@ -50,11 +50,12 @@ Things that are easy to miss:
 - `tests/run.sh` tests a copy of the plugin: the root `*.php` files, `includes`, `assets` and `lang`. If the plugin needs a new top-level folder, add it to the `cp` line there.
 - Any PHP or WordPress notice from the plugin during the HTTP tests is a failure.
 - CI tests every pair in `tests/versions.json`. The "Version list is up to date" job fails when WordPress changes its supported versions; fix it by editing that file.
-- Changes to only the files in `paths-ignore` (`.github/workflows/tests.yml`), such as Markdown, don't start CI.
+- Changes to only the files in `paths-ignore` (`.github/workflows/tests.yml`), such as Markdown, don't start the tests.
+- `tests/check-archive.sh` checks that `git archive`, which Composer installs, holds the same files as the zip. For a new top-level file, add it to `.gitattributes` (`export-ignore`) or to the list in `bin/build-zip.sh`. It checks the last commit, and runs on every push (`archive.yml`).
 - Keep PHPUnit at 9.x, which WordPress's test library needs.
 
 ## Releases
 
-Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, with `pc-google-analytics-<version>.zip` attached.
+Set the same version in `pc-google-analytics.php` (header and `instance()` call) and `readme.txt` (`Stable tag`), and add it to `changelog.txt`. Composer reads the version from the tag, so `composer.json` has none. Then publish a GitHub release tagged with the version, with `pc-google-analytics-<version>.zip` attached.
 
 Put changes that users will see in both `README.md` and `readme.txt`.
