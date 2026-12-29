@@ -168,6 +168,31 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'wait_for_consent', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
 	}
 
+	public function test_added_fields_and_sections_can_leave_out_keys() {
+		global $wp_settings_fields;
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['bare']  = array( 'fields' => array(
+				array( 'id' => 'short', 'type' => 'text' ),
+				array( 'type' => 'text', 'label' => 'No id' ),
+				array( 'id' => 'no_type', 'label' => 'No type' ),
+			) );
+			$settings['empty'] = array();
+			return $settings;
+		} );
+		$this->settings->init_settings();
+
+		$_GET['tab'] = 'bare';
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertSame( array( 'pcga_short' ), $this->registered_options() );
+		$this->assertSame( array( 'short' ), array_keys( $wp_settings_fields[ self::PAGE ]['bare'] ) );
+		$this->assertStringContainsString( 'name="pcga_short"', $html );
+
+		$_GET['tab'] = 'empty';
+		$this->settings->register_settings();
+		$this->assertStringContainsString( '</form>', get_echo( array( $this->settings, 'settings_page' ) ) );
+	}
+
 	public function test_only_the_first_section_is_registered_without_a_tab() {
 		$this->add_second_section();
 		$this->settings->register_settings();

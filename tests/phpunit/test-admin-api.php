@@ -49,8 +49,8 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public static function data_input_types() {
 		return array(
 			array( 'text', 'text' ),
-			array( 'url', 'text' ),
-			array( 'email', 'text' ),
+			array( 'url', 'url' ),
+			array( 'email', 'email' ),
 			array( 'password', 'password' ),
 			array( 'number', 'number' ),
 			array( 'hidden', 'hidden' ),
@@ -116,16 +116,59 @@ class Test_Admin_API extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * PHP 7.4 and PHP 8 differ on 0 == '', and both treat '1' and '01' as equal.
+	 *
+	 * @dataProvider data_single_choice_types
+	 */
+	public function test_single_choice_compares_keys_as_text( $type ) {
+		$options = array( 'options' => array( 0 => 'Zero', 1 => 'One', '01' => 'Padded' ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, null, $options ) ) );
+		$this->assertSame( array( '0' ), $this->chosen( $this->html( $type, '0', $options ) ) );
+		$this->assertSame( array( '1' ), $this->chosen( $this->html( $type, 1, $options ) ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, array( '1' ), $options ) ) );
+	}
+
+	public static function data_single_choice_types() {
+		return array( array( 'radio' ), array( 'select' ) );
+	}
+
+	/** @dataProvider data_incomplete_fields */
+	public function test_field_without_an_id_or_type_prints_nothing( $field ) {
+		$this->assertSame( '', get_echo( array( $this->api, 'display_field' ), array( array( 'prefix' => 'x_', 'field' => $field ) ) ) );
+		$this->assertSame( '', $this->api->display_field( $field, false, false ) );
+	}
+
+	public static function data_incomplete_fields() {
+		return array(
+			'no id'   => array( array( 'type' => 'text' ) ),
+			'no type' => array( array( 'id' => 'f' ) ),
+			'nothing' => array( array() ),
+		);
+	}
+
 	public function test_image_field() {
 		$id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$html = $this->html( 'image', $id );
 		$this->assertStringContainsString( 'src="' . wp_get_attachment_thumb_url( $id ) . '"', $html );
+		$this->assertStringNotContainsString( 'display:none', $html );
 		$this->assertStringContainsString( 'class="image_data_field" type="hidden" name="x_f" value="' . $id . '"', $html );
 		// assets/js/settings.js finds the field from these IDs.
 		foreach ( array( 'x_f', 'x_f_preview', 'x_f_button', 'x_f_delete' ) as $element ) {
 			$this->assertStringContainsString( 'id="' . $element . '"', $html );
 		}
 		$this->remove_added_uploads();
+	}
+
+	/** @dataProvider data_missing_images */
+	public function test_image_field_hides_the_preview_without_an_image( $saved ) {
+		$html = $this->html( 'image', $saved );
+		$this->assertStringContainsString( 'class="image_preview" style="display:none"', $html );
+		$this->assertStringNotContainsString( 'src=', $html );
+	}
+
+	public static function data_missing_images() {
+		return array( array( null ), array( '' ), array( 999999 ) );
 	}
 
 	public function test_image_field_escapes_its_name() {

@@ -23,19 +23,64 @@ const { chromium } = require( 'playwright' );
 	await page.waitForSelector( '.colorpicker', { state: 'hidden' } );
 	console.log( '  ok   colour picker' );
 
-	await page.click( '.image_upload_button' );
-	await page.waitForSelector( '.media-modal', { state: 'visible' } );
+	const first = '#pcga_test_image';
+	const second = '#pcga_test_button_image';
+	const modal = page.locator( '.media-modal:visible' );
+	// An image has no size, so isn't visible, until it loads. Wait for it with waitFor().
+	const preview = ( field ) => page.locator( field + '_preview' );
+	const choose = async ( field, name, mimeType, buffer ) => {
+		await page.click( field + '_button' );
+		await modal.waitFor();
+		await modal.locator( '.media-menu-item:text-is("Upload files")' ).click();
+		await page.locator( 'input[type=file]' ).last().setInputFiles( { name, mimeType, buffer } );
+		await modal.locator( '.media-button-select:enabled' ).click();
+		await modal.waitFor( { state: 'hidden' } );
+	};
+
+	assert.strictEqual( await preview( first ).isVisible(), false );
+	assert.strictEqual( await preview( first ).getAttribute( 'src' ), null );
+	console.log( '  ok   no preview without an image' );
+
+	await page.click( first + '_button' );
+	await modal.waitFor();
+	assert.strictEqual( await modal.locator( '.media-frame-title h1' ).innerText(), 'Upload an image' );
+	assert.strictEqual( await modal.locator( '.media-button-select' ).innerText(), 'Use image' );
 	await page.keyboard.press( 'Escape' );
-	await page.waitForSelector( '.media-modal', { state: 'hidden' } );
+	await modal.waitFor( { state: 'hidden' } );
 	console.log( '  ok   media window' );
 
-	await page.evaluate( () => {
-		document.querySelector( '.image_data_field' ).value = '7';
-	} );
-	await page.click( '.image_delete_button' );
-	assert.strictEqual( await page.inputValue( '.image_data_field' ), '' );
-	assert.strictEqual( await page.locator( '.image_preview' ).count(), 0 );
+	// A screenshot is big enough to have a thumbnail.
+	await choose( second, 'large.png', 'image/png', await page.screenshot() );
+	assert.strictEqual( await page.inputValue( first ), '' );
+	assert.match( await page.inputValue( second ), /^\d+$/ );
+	assert.match( await preview( second ).getAttribute( 'src' ), /\/large.*\.png$/ );
+	await preview( second ).waitFor();
+	assert.strictEqual( await preview( first ).isVisible(), false );
+	console.log( '  ok   image goes into the field that was clicked last' );
+
+	const small = await page.screenshot( { clip: { x: 0, y: 0, width: 20, height: 20 } } );
+	await choose( first, 'small.png', 'image/png', small );
+	assert.match( await preview( first ).getAttribute( 'src' ), /\/small\.png$/ );
+	assert.notStrictEqual( await page.inputValue( first ), await page.inputValue( second ) );
+	console.log( '  ok   image without a thumbnail' );
+
+	await page.click( first + '_delete' );
+	assert.strictEqual( await page.inputValue( first ), '' );
+	assert.strictEqual( await preview( first ).isVisible(), false );
+	assert.strictEqual( await preview( first ).getAttribute( 'src' ), null );
+	assert.match( await page.inputValue( second ), /^\d+$/ );
+	await preview( second ).waitFor();
 	console.log( '  ok   remove image' );
+
+	await choose( first, 'again.png', 'image/png', small );
+	await preview( first ).waitFor();
+	console.log( '  ok   preview returns after removing an image' );
+
+	await choose( first, 'notes.pdf', 'application/pdf', Buffer.from( '%PDF-1.4\n%%EOF\n' ) );
+	assert.match( await page.inputValue( first ), /^\d+$/ );
+	assert.strictEqual( await preview( first ).isVisible(), false );
+	assert.strictEqual( await preview( first ).getAttribute( 'src' ), null );
+	console.log( '  ok   no preview for a file that is not an image' );
 
 	await page.fill( '#google_analytics_id', 'G-ABC123' );
 	await page.click( 'input[name=Submit]' );
