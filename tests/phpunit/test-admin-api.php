@@ -49,8 +49,8 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public static function data_input_types() {
 		return array(
 			array( 'text', 'text' ),
-			array( 'url', 'text' ),
-			array( 'email', 'text' ),
+			array( 'url', 'url' ),
+			array( 'email', 'email' ),
 			array( 'password', 'password' ),
 			array( 'number', 'number' ),
 			array( 'hidden', 'hidden' ),
@@ -113,6 +113,37 @@ class Test_Admin_API extends WP_UnitTestCase {
 			array( 'select_multi', 'x_f[]', array( 'b' ), array( 'b' ) ),
 			array( 'select_multi', 'x_f[]', 'a', array() ),
 			array( 'select_multi', 'x_f[]', null, array() ),
+		);
+	}
+
+	/**
+	 * PHP 7.4 and PHP 8 differ on 0 == '', and both treat '1' and '01' as equal.
+	 *
+	 * @dataProvider data_single_choice_types
+	 */
+	public function test_single_choice_compares_keys_as_text( $type ) {
+		$options = array( 'options' => array( 0 => 'Zero', 1 => 'One', '01' => 'Padded' ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, null, $options ) ) );
+		$this->assertSame( array( '0' ), $this->chosen( $this->html( $type, '0', $options ) ) );
+		$this->assertSame( array( '1' ), $this->chosen( $this->html( $type, 1, $options ) ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, array( '1' ), $options ) ) );
+	}
+
+	public static function data_single_choice_types() {
+		return array( array( 'radio' ), array( 'select' ) );
+	}
+
+	/** @dataProvider data_incomplete_fields */
+	public function test_field_without_an_id_or_type_prints_nothing( $field ) {
+		$this->assertSame( '', get_echo( array( $this->api, 'display_field' ), array( array( 'prefix' => 'x_', 'field' => $field ) ) ) );
+		$this->assertSame( '', $this->api->display_field( $field, false, false ) );
+	}
+
+	public static function data_incomplete_fields() {
+		return array(
+			'no id'   => array( array( 'type' => 'text' ) ),
+			'no type' => array( array( 'id' => 'f' ) ),
+			'nothing' => array( array() ),
 		);
 	}
 

@@ -204,6 +204,13 @@ class Pc_Google_Analytics_Settings {
 
 		$settings = apply_filters( $this->parent->_token . '_settings_fields', $settings );
 
+		// Added sections may leave out keys
+		if ( is_array( $settings ) ) {
+			foreach ( $settings as $section => $data ) {
+				$settings[ $section ] = wp_parse_args( $data, array( 'title' => '', 'description' => '', 'fields' => array() ) );
+			}
+		}
+
 		return $settings;
 	}
 
@@ -232,6 +239,10 @@ class Pc_Google_Analytics_Settings {
 				add_settings_section( $section, $data['title'], array( $this, 'settings_section' ), $this->parent->_token . '_settings' );
 
 				foreach ( $data['fields'] as $field ) {
+
+					if ( empty( $field['id'] ) || empty( $field['type'] ) ) continue;
+
+					$field = wp_parse_args( $field, array( 'label' => '' ) );
 
 					// Validation callback for field
 					$validation = '';
