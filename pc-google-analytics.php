@@ -3,7 +3,7 @@
  * Plugin Name: Google Analytics for WordPress
  * Plugin URI: https://github.com/soham2008xyz/pc-google-analytics
  * Description: This Google Analytics for WordPress plugin adds and enables Google Analytics tracking code on your website.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Author: Renderbit Technologies
  * Author URI: https://www.renderbit.com
  * Requires at least: 5.9
@@ -32,7 +32,7 @@ require_once( __DIR__ . '/includes/lib/class-pc-google-analytics-admin-api.php' 
  * @return object Pc_Google_Analytics
  */
 function Pc_Google_Analytics () {
-	$instance = Pc_Google_Analytics::instance( __FILE__, '1.3.2' );
+	$instance = Pc_Google_Analytics::instance( __FILE__, '1.3.3' );
 
 	if ( is_null( $instance->settings ) ) {
 		$instance->settings = Pc_Google_Analytics_Settings::instance( $instance );
@@ -73,11 +73,12 @@ function pc_google_analytics_front() {
 		 
         if($flag!='1'){ ?>
 	<!-- Google tag -->
-	<script async src="<?php echo esc_url( 'https://www.googletagmanager.com/gtm.js?id=' . $analytics_id ); ?>"></script>
+	<script async src="<?php echo esc_url( 'https://www.googletagmanager.com/gtag/js?id=' . $analytics_id ); ?>"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
 		gtag('js', new Date());
+		gtag('config', '<?php echo esc_js( $analytics_id ); ?>');
 	</script>
 <?php } }  
 add_action( 'wp_head', 'pc_google_analytics_front', 10 );

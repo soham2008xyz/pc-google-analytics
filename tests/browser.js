@@ -60,8 +60,10 @@ const { chromium } = require( 'playwright' );
 		route.fulfill( { contentType: 'text/javascript', body: '' } );
 	} );
 	await visitor.goto( url + '/' );
-	assert.deepStrictEqual( requests, [ 'https://www.googletagmanager.com/gtm.js?id=G-ABC123' ] );
-	assert.strictEqual( await visitor.evaluate( () => window.dataLayer[ 0 ][ 0 ] ), 'js' );
+	assert.deepStrictEqual( requests, [ 'https://www.googletagmanager.com/gtag/js?id=G-ABC123' ] );
+	const commands = await visitor.evaluate( () => window.dataLayer.map( ( command ) => Array.from( command ) ) );
+	assert.strictEqual( commands[ 0 ][ 0 ], 'js' );
+	assert.deepStrictEqual( commands[ 1 ], [ 'config', 'G-ABC123' ] );
 	console.log( '  ok   tag loads for visitors' );
 
 	assert.deepStrictEqual( errors, [] );
