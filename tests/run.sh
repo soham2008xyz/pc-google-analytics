@@ -4,6 +4,7 @@
 # tests/phpunit, then tests the plugin over HTTP.
 #
 # Usage: tests/run.sh 7.2     (uses the newest 7.2.x release)
+#        tests/run.sh nightly (uses the current development version)
 #        tests/run.sh 7.2 --filter test_paths
 #                             (runs only the PHPUnit tests that match, and
 #                             skips the HTTP and browser tests)
@@ -81,19 +82,30 @@ while IFS= read -r file; do
 done < <(find "$plugin" -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*')
 
 # Set up the site.
-download https://api.wordpress.org/core/stable-check/1.0/ "$work/versions.json" || die 'WordPress version list download failed'
-version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr -d '"' | sort -V | tail -1)
-[ -n "$version" ] || die "no WordPress release found for $branch"
+if [ "$branch" = nightly ]; then
+	# GitHub's copy of the built development version. It changes daily, so
+	# WP_CACHE must not keep it.
+	version=nightly
+	cache=$work/cache
+	source=https://codeload.github.com/WordPress/WordPress/tar.gz/refs/heads/master
+	library=heads/trunk
+else
+	download https://api.wordpress.org/core/stable-check/1.0/ "$work/versions.json" || die 'WordPress version list download failed'
+	version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr -d '"' | sort -V | tail -1)
+	[ -n "$version" ] || die "no WordPress release found for $branch"
+	source=https://downloads.wordpress.org/release/wordpress-$version.tar.gz
+	# The test library's tags always have three numbers: 7.2 is 7.2.0.
+	library=tags/$version
+	[[ $version == *.*.* ]] || library=$library.0
+fi
 echo "WordPress $version, PHP $(php -r 'echo PHP_VERSION;')"
 
 mkdir "$site"
-archive=$(cached "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" "wordpress-$version.tar.gz") && tar xzf "$archive" -C "$site" --strip-components=1 || die 'WordPress download failed'
+archive=$(cached "$source" "wordpress-$version.tar.gz") && tar xzf "$archive" -C "$site" --strip-components=1 || die 'WordPress download failed'
 
-# WordPress's test library. Its tags always have three numbers: 7.2 is 7.2.0.
-tag=$version
-[[ $tag == *.*.* ]] || tag=$tag.0
+# WordPress's test library.
 mkdir "$work/library"
-archive=$(cached "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" "library-$tag.tar.gz") && tar xzf "$archive" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
+archive=$(cached "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/$library" "library-${library#*/}.tar.gz") && tar xzf "$archive" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
 
 php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
