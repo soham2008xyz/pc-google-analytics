@@ -20,6 +20,10 @@ class Pc_Google_Analytics_Admin_API {
 			$field = $data;
 		}
 
+		if ( empty( $field['id'] ) || empty( $field['type'] ) ) return $echo ? null : '';
+
+		$field = wp_parse_args( $field, array( 'description' => '', 'placeholder' => '', 'options' => array() ) );
+
 		// Check for prefix on option name
 		$option_name = '';
 		if ( isset( $data['prefix'] ) ) {
@@ -52,7 +56,7 @@ class Pc_Google_Analytics_Admin_API {
 			case 'text':
 			case 'url':
 			case 'email':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
 			break;
 
 			case 'password':
@@ -105,7 +109,7 @@ class Pc_Google_Analytics_Admin_API {
 			case 'radio':
 				foreach ( $field['options'] as $k => $v ) {
 					$checked = false;
-					if ( $k == $data ) {
+					if ( is_scalar( $data ) && (string) $k === (string) $data ) {
 						$checked = true;
 					}
 					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '"><input type="radio" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . $v . '</label> ';
@@ -116,7 +120,7 @@ class Pc_Google_Analytics_Admin_API {
 				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '">';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
-					if ( $k == $data ) {
+					if ( is_scalar( $data ) && (string) $k === (string) $data ) {
 						$selected = true;
 					}
 					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . $v . '</option>';
