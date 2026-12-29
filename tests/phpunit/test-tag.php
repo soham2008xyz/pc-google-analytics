@@ -126,4 +126,26 @@ class Test_Tag extends WP_UnitTestCase {
 		update_option( 'pcga_exclude_users', self::ALL_ROLES );
 		$this->assertTracked();
 	}
+
+	/** A super admin often has no role on a site, but can do all an administrator can. */
+	public function test_super_admins_count_as_administrators() {
+		$this->skipWithoutMultisite();
+		$user = $this->log_in( '' );
+		$this->assertTracked( 'before becoming a super admin' );
+
+		grant_super_admin( $user->ID );
+		$this->assertNotTracked( 'by default' );
+
+		update_option( 'pcga_exclude_users', array( 'administrator' ) );
+		$this->assertNotTracked( 'administrators excluded' );
+
+		update_option( 'pcga_exclude_users', array( 'editor' ) );
+		$this->assertTracked( 'only editors excluded' );
+	}
+
+	/** On a single site, is_super_admin() is true for anyone who can delete users. */
+	public function test_only_multisite_has_super_admins() {
+		$this->log_in( 'editor' )->add_cap( 'delete_users' );
+		$this->assertTracked();
+	}
 }

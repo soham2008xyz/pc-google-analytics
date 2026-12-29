@@ -175,11 +175,7 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'color':
-				?><div class="color-picker" style="position:relative;">
-			        <input id="<?php echo esc_attr( $field['id'] ); ?>" type="text" name="<?php esc_attr_e( $option_name ); ?>" class="color" value="<?php esc_attr_e( $data ); ?>"<?php echo $described_by; ?> />
-			        <div style="position:absolute;background:#FFF;z-index:99;border-radius:100%;" class="colorpicker"></div>
-			    </div>
-			    <?php
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" class="color" value="' . esc_attr( $data ) . '"' . $described_by . ' />' . "\n";
 			break;
 
 		} 

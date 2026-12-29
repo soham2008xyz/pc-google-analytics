@@ -2,7 +2,7 @@
 
 `tests/run.sh 7.2` installs the newest WordPress 7.2.x in a temporary folder and tests the plugin on it:
 
-1. **PHPUnit** (`tests/phpunit`): tests each class with WordPress's own test library.
+1. **PHPUnit** (`tests/phpunit`): tests each class with WordPress's own test library, first on a single site, then on multisite.
 2. **HTTP:** activates the plugin, saves settings, checks the tag and uninstalls. Any PHP or WordPress notice from the plugin is a failure.
 3. **Browser** (`tests/browser.js`, only with `BROWSER=1`): checks the settings page scripts in Chromium.
 
@@ -27,3 +27,7 @@ Every run also tests the WordPress nightly build on the newest PHP version. A fa
 The tests also run every Monday, and you can start them by hand from the Actions tab. When the Monday run fails, on the nightly build too, it opens an issue titled "Weekly test run failed", or comments on the one still open. Close it once fixed. GitHub turns off the schedule after 60 days with no activity in the repository; turn it back on from the Actions tab.
 
 Changes to only documentation, screenshots or build tools don't start the tests. `paths-ignore` in `.github/workflows/tests.yml` lists those files.
+
+## Archive
+
+Composer installs GitHub's archive of the repository. `tests/check-archive.sh` checks that the archive of your last commit holds the same files as the plugin zip. It needs `zip` and `unzip`, and runs on GitHub for every push.

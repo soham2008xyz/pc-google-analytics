@@ -11,4 +11,4 @@
 - [ ] `tests/run.sh 7.2` passes, and I added or updated tests for changed behaviour
 - [ ] I ran `npx grunt` after editing `assets/js/settings.js`
 - [ ] I updated `README.md` and `readme.txt` for changes that users will see
-- [ ] For a release: the version matches in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and `changelog.txt` lists it
+- [ ] For a release: the version matches in `pc-google-analytics.php` (twice) and `readme.txt`, and `changelog.txt` lists it

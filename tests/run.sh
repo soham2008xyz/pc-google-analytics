@@ -129,6 +129,7 @@ cp -r "$plugin"/*.php "$plugin/includes" "$plugin/assets" "$plugin/lang" "$site/
 # PHPUnit runs before log-diagnostics.php is in place: some of its tests cause
 # notices on purpose.
 ( cd "$plugin" && WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ${filter:+--fail-on-empty-test-suite --filter "$filter"} ) || bad 'PHPUnit'
+( cd "$plugin" && WP_MULTISITE=1 WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ${filter:+--fail-on-empty-test-suite --filter "$filter"} ) || bad 'PHPUnit on multisite'
 
 if [ -n "$filter" ]; then
 	echo "$failures failed (HTTP and browser tests skipped)"

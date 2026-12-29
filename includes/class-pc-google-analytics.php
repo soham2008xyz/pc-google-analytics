@@ -102,8 +102,6 @@ class Pc_Google_Analytics {
 
 		$this->script_suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 
-		register_activation_hook( $this->file, array( $this, 'install' ) );
-
 		// Load API for generic admin functions
 		if ( is_admin() ) {
 			$this->admin = new Pc_Google_Analytics_Admin_API();
@@ -162,25 +160,5 @@ class Pc_Google_Analytics {
 	public function __wakeup () {
 		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->_version );
 	} // End __wakeup ()
-
-	/**
-	 * Installation. Runs on activation.
-	 * @access  public
-	 * @since   1.0.0
-	 * @return  void
-	 */
-	public function install () {
-		$this->_log_version_number();
-	} // End install ()
-
-	/**
-	 * Log the plugin version number.
-	 * @access  public
-	 * @since   1.0.0
-	 * @return  void
-	 */
-	private function _log_version_number () {
-		update_option( $this->_token . '_version', $this->_version );
-	} // End _log_version_number ()
 
 }
