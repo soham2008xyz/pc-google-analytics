@@ -93,7 +93,7 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 | `includes/` | Main class, settings page and form fields |
 | `assets/js/` | Settings page script |
 | `lang/` | Translation template |
-| `bin/` | Script that builds the plugin zip |
+| `bin/` | Scripts that check a release and build the plugin zip |
 | `tests/` | PHPUnit, HTTP and browser tests |
 
 After you edit `assets/js/settings.js`, build the minified copy:
@@ -121,7 +121,7 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the zip from `npm run zip`, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 

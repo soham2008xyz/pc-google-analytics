@@ -55,6 +55,8 @@ Things that are easy to miss:
 
 ## Releases
 
-Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, with `pc-google-analytics-<version>.zip` attached.
+Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt`. Run `npm ci && bin/check-release.sh` to check this and that `settings.min.js` is up to date.
+
+After the change is on `master` and its tests pass, push a tag that is the version alone (`1.4`, not `v1.4`). `.github/workflows/release.yml` then repeats the checks, builds the zip and publishes the GitHub release, with the changelog entry as its notes. It doesn't wait for the tests. Pull requests run the same checks and build, but publish nothing. `tests/check-release.sh` tests the check script.
 
 Put changes that users will see in both `README.md` and `readme.txt`.
