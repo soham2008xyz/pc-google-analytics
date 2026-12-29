@@ -38,6 +38,11 @@ composer_version() {
 		data.version = process.argv[1]; fs.writeFileSync("composer.json", JSON.stringify(data));' "$@"
 }
 empty_changelog_entry() { printf '2026.01.01 - version %s\n\n2025.01.01 - version 0.1\n * Old\n' "$version" > changelog.txt; }
+# Replaces the changelog in readme.txt, if it has one, with one that lists only this version.
+readme_changelog() {
+	sed -i.bak '/^== Changelog ==$/,$d' readme.txt
+	[ -z "$1" ] || printf '== Changelog ==\n\n= %s =\n\n* Change\n' "$1" >> readme.txt
+}
 new_script() { echo 'window.pcga = 1;' > assets/js/new.js; }
 
 check 'no tag' pass ''
@@ -53,6 +58,9 @@ check 'no stable tag' 'readme.txt has nothing' '' sed -i.bak '/^Stable tag:/d' r
 check 'other composer.json version' 'composer.json has 9.9.9' '' composer_version 9.9.9
 check 'no changelog entry' 'changelog.txt has no entry' '' sed -i.bak "s/ - version $version\$/ - version ${version}0/" changelog.txt
 check 'empty changelog entry' 'changelog.txt has no entry' '' empty_changelog_entry
+check 'readme.txt without a changelog' pass '' readme_changelog ''
+check 'readme.txt changelog entry' pass '' readme_changelog "$version"
+check 'no readme.txt changelog entry' 'readme.txt changelog has no entry' '' readme_changelog "${version}0"
 check 'stale settings.min.js' 'out of date' '' sed -i.bak '1s/^/window.pcga = 1;/' assets/js/settings.js
 check 'edited settings.min.js' 'out of date' '' sed -i.bak '1s/^/window.pcga = 1;/' assets/js/settings.min.js
 check 'script with no minified file' 'out of date' '' new_script

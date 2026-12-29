@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Checks that the plugin is ready to release: every file has the same version,
-# changelog.txt has an entry for it, and the minified scripts are up to date.
+# changelog.txt has an entry for it, as does readme.txt if it has a changelog,
+# and the minified scripts are up to date.
 # Writes the changelog entry to dist/release-notes.md.
 #
 # Usage: bin/check-release.sh [tag]     (first run npm ci)
@@ -41,6 +42,10 @@ if [ -n "$notes" ]; then
 	echo "$notes" > dist/release-notes.md
 else
 	error "changelog.txt has no entry for $version"
+fi
+
+if grep -qx '== Changelog ==' readme.txt && ! grep -qxF "= $version =" readme.txt; then
+	error "the readme.txt changelog has no entry for $version"
 fi
 
 before=$(mktemp -d)
