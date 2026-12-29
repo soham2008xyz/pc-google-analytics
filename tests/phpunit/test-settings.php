@@ -164,8 +164,8 @@ class Test_Settings extends WP_UnitTestCase {
 		global $wp_settings_fields;
 		$this->settings->register_settings();
 
-		$this->assertSame( array( 'pcga_disable_tracking', 'pcga_exclude_users', 'pcga_google_analytics_id' ), $this->registered_options() );
-		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
+		$this->assertSame( array( 'pcga_disable_tracking', 'pcga_exclude_users', 'pcga_google_analytics_id', 'pcga_wait_for_consent' ), $this->registered_options() );
+		$this->assertSame( array( 'google_analytics_id', 'disable_tracking', 'wait_for_consent', 'exclude_users' ), array_keys( $wp_settings_fields[ self::PAGE ]['standard'] ) );
 	}
 
 	public function test_only_the_first_section_is_registered_without_a_tab() {

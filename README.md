@@ -15,6 +15,7 @@ A small WordPress plugin that adds the Google tag to your site. Enter your Googl
 - Takes Google Analytics 4 IDs (`G-`) and Google tag IDs (`GT-`)
 - Skips logged-in users by role, and leaves out administrators by default
 - Turns tracking off with one checkbox, and keeps your ID
+- Can deny Google consent for cookies until visitors agree, through Consent Mode
 - Warns you if the saved ID is an old `UA-` one, which Google has shut down
 
 > **Note:** This is a fork. praveenchauhan1984 wrote the original plugin and has since abandoned it, and WordPress.org closed its listing in 2017. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
@@ -60,9 +61,53 @@ To find your ID in Google Analytics, go to **Admin > Data streams** and click yo
 | --- | --- | --- |
 | Google Analytics ID | `pcga_google_analytics_id` | The plugin adds no tag until this holds a `G-` or `GT-` ID. |
 | Disable Tracking | `pcga_disable_tracking` | `on` removes the tag for everyone. |
+| Wait for consent | `pcga_wait_for_consent` | `on` denies Google consent for cookies until the visitor agrees. Off by default. See [Consent](#consent). |
 | Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. |
 
 The settings stay in the database after you delete the plugin.
+
+The plugin also leaves the tag out of post previews and the Customizer preview.
+
+### Consent
+
+**Wait for consent** sends Google's [Consent Mode](https://developers.google.com/tag-platform/security/guides/consent) defaults before the tag. They deny all ad and analytics storage. The plugin has no banner of its own, so you need one that does either of these:
+
+- calls `gtag('consent', 'update', ...)` when the visitor chooses
+- works with the [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin, which must be active too. "Statistics" consent then allows analytics, and "marketing" consent allows ads. If no banner sets a consent type, consent stays denied.
+
+> **Note:** Google's script still loads before the visitor agrees, and sends Google data without cookies. If your site may send nothing before consent, use the `pc_google_analytics_print_tag` filter below, or a banner that blocks scripts.
+
+The plugin suggests text for your privacy policy under **Settings > Privacy > Policy Guide**.
+
+### Change the tag from code
+
+`pc_google_analytics_print_tag` decides whether a page gets the tag. It can't add the tag where a setting turns it off.
+
+```php
+add_filter( 'pc_google_analytics_print_tag', function ( $print ) {
+	return $print && 'production' === wp_get_environment_type();
+} );
+```
+
+`pc_google_analytics_config` sets the parameters of the `config` command. It also passes the ID as a second argument.
+
+```php
+add_filter( 'pc_google_analytics_config', function ( $config ) {
+	$config['send_page_view'] = false;
+	return $config;
+} );
+```
+
+To add a CSP nonce, use WordPress's own filters. They cover every script printed with WordPress's script functions, not just this tag:
+
+```php
+$add_nonce = function ( $attributes ) {
+	$attributes['nonce'] = my_csp_nonce(); // Your function
+	return $attributes;
+};
+add_filter( 'wp_script_attributes', $add_nonce );
+add_filter( 'wp_inline_script_attributes', $add_nonce );
+```
 
 ### Add your own fields
 

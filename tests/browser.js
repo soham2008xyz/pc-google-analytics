@@ -66,6 +66,33 @@ const { chromium } = require( 'playwright' );
 	assert.deepStrictEqual( commands[ 1 ], [ 'config', 'G-ABC123' ] );
 	console.log( '  ok   tag loads for visitors' );
 
+	await page.check( '#wait_for_consent' );
+	await page.click( 'input[name=Submit]' );
+	await page.waitForURL( /settings-updated/ );
+	const consent = () => visitor.evaluate( () => window.dataLayer.map( ( command ) => Array.from( command ) )
+		.filter( ( command ) => command[ 0 ] !== 'js' )
+		.map( ( command ) => [ command[ 1 ], command[ 2 ] && command[ 2 ].analytics_storage, command[ 2 ] && command[ 2 ].ad_storage ] ) );
+	const denied = [ [ 'default', 'denied', 'denied' ], [ 'G-ABC123', undefined, undefined ] ];
+	await visitor.goto( url + '/' );
+	assert.deepStrictEqual( await consent(), denied );
+
+	// The WP Consent API allows everything until a banner sets a consent type.
+	await visitor.addInitScript( () => {
+		window.allowed = [ 'statistics', 'marketing' ];
+		window.wp_has_consent = ( category ) => window.allowed.includes( category );
+	} );
+	await visitor.goto( url + '/' );
+	assert.deepStrictEqual( await consent(), denied );
+	await visitor.evaluate( () => {
+		window.wp_consent_type = 'optin';
+		window.allowed = [];
+		document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+		window.allowed = [ 'statistics' ];
+		document.dispatchEvent( new CustomEvent( 'wp_listen_for_consent_change' ) );
+	} );
+	assert.deepStrictEqual( await consent(), [ ...denied, [ 'update', 'denied', 'denied' ], [ 'update', 'granted', 'denied' ] ] );
+	console.log( '  ok   tag waits for consent' );
+
 	assert.deepStrictEqual( errors, [] );
 	console.log( '  ok   no script errors' );
 	await browser.close();

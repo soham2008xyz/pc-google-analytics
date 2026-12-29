@@ -54,6 +54,9 @@ class Pc_Google_Analytics_Settings {
 		// Register plugin settings
 		add_action( 'admin_init' , array( $this, 'register_settings' ) );
 
+		// Suggest text for the site's privacy policy
+		add_action( 'admin_init', array( $this, 'suggest_privacy_policy' ) );
+
 		// Add settings page to menu
 		add_action( 'admin_menu' , array( $this, 'add_menu_item' ) );
 
@@ -125,6 +128,18 @@ class Pc_Google_Analytics_Settings {
 	}
 
 	/**
+	 * Suggest text for the site's privacy policy
+	 * @return void
+	 */
+	public function suggest_privacy_policy () {
+		$text  = '<p>' . esc_html__( 'This site uses Google Analytics to measure how visitors use it. Google receives data such as the pages you visit, your browser and device, and your approximate location.', 'pc-google-analytics' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years.', 'pc-google-analytics' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'See how Google uses this data: https://policies.google.com/technologies/partner-sites', 'pc-google-analytics' ) . '</p>';
+
+		wp_add_privacy_policy_content( __( 'Google Analytics', 'pc-google-analytics' ), $text );
+	}
+
+	/**
 	 * Add settings page to admin menu
 	 * @return void
 	 */
@@ -185,6 +200,14 @@ class Pc_Google_Analytics_Settings {
 					'id' 			=> 'disable_tracking',
 					'label'			=> __( 'Disable Tracking', 'pc-google-analytics' ),
 					'description'	=> __( 'Check this if you want to disable tracking', 'pc-google-analytics' ),
+					'type'			=> 'checkbox',
+					'default'		=> ''
+				),
+				
+				array(
+					'id' 			=> 'wait_for_consent',
+					'label'			=> __( 'Wait for consent', 'pc-google-analytics' ),
+					'description'	=> __( 'Check this to deny Google consent for cookies until the visitor agrees. You need a consent banner that works with Google Consent Mode or the WP Consent API. Google\'s script still loads, and sends data without cookies until then.', 'pc-google-analytics' ),
 					'type'			=> 'checkbox',
 					'default'		=> ''
 				),

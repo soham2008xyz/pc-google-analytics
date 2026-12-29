@@ -57,6 +57,26 @@ msgstr ""
 msgid "Check this if you want to disable tracking"
 msgstr ""
 
+#: includes/class-pc-google-analytics-settings.php
+msgid "Wait for consent"
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "Check this to deny Google consent for cookies until the visitor agrees. You need a consent banner that works with Google Consent Mode or the WP Consent API. Google's script still loads, and sends data without cookies until then."
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "This site uses Google Analytics to measure how visitors use it. Google receives data such as the pages you visit, your browser and device, and your approximate location."
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years."
+msgstr ""
+
+#: includes/class-pc-google-analytics-settings.php
+msgid "See how Google uses this data: https://policies.google.com/technologies/partner-sites"
+msgstr ""
+
 #: includes/class-pc-google-analytics-settings.php:133
 msgid "Exclude Users From Tracking by role"
 msgstr ""

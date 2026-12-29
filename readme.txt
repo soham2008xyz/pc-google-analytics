@@ -20,6 +20,7 @@ The Google Analytics plugin easily adds and enables Google Analytics tracking co
 Features of the plugins
 
 *   Enables Google Analytics for your site.
+*   Can deny Google consent for cookies until visitors agree, through Consent Mode.
 
 This is a fork. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin and has since abandoned it. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
 
@@ -54,6 +55,14 @@ In Google Analytics, go to Admin > Data streams and click your stream. Copy the 
 = Can I still use my UA- ID? =
 
 No. Google has shut down Universal Analytics, so UA- IDs no longer collect data. Create a Google Analytics 4 property and enter its G- ID instead.
+
+= Can the tag wait for consent? =
+
+Yes. Check "Wait for consent" in the settings. It is off by default. The plugin then tells Google to use no cookies until the visitor agrees. You need a consent banner that works with Google Consent Mode, or with the [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin. Google's script still loads before the visitor agrees, and sends Google data without cookies. To send nothing, use the `pc_google_analytics_print_tag` filter or a banner that blocks scripts.
+
+= Can I change the tag from code? =
+
+Yes. Return false from the `pc_google_analytics_print_tag` filter to leave the tag out of a page. Post previews and the Customizer preview never get it by default. Use the `pc_google_analytics_config` filter to set the parameters of the `config` command. To add a CSP nonce, use WordPress's `wp_script_attributes` and `wp_inline_script_attributes` filters. [README.md](https://github.com/soham2008xyz/pc-google-analytics#change-the-tag-from-code) has examples.
 
 = Where can I get support? =
 

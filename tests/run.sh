@@ -150,6 +150,10 @@ save 'pcga_google_analytics_id=G-ABC123&pcga_disable_tracking=on' >/dev/null
 hasnt 'tracking can be turned off' "$(curl -s "$url/")" googletagmanager
 save 'pcga_google_analytics_id=GT-ABC123' >/dev/null
 has 'GT- ID works' "$(curl -s "$url/")" 'id=GT-ABC123'
+hasnt 'no consent commands by default' "$(curl -s "$url/")" "'consent'"
+save 'pcga_google_analytics_id=G-ABC123&pcga_wait_for_consent=on' >/dev/null
+has 'consent denied when set to wait' "$(curl -s "$url/")" "gtag('consent', 'default'"
+has 'privacy policy text suggested' "$(as admin "$url/wp-admin/options-privacy.php?tab=policyguide")" 'names start with _ga'
 site_wp option update pcga_google_analytics_id UA-1-1 >/dev/null
 has 'warning for a stored UA- ID' "$(as admin "$url/wp-admin/index.php")" 'not tracking visits'
 hasnt 'no tag for a stored UA- ID' "$(curl -s "$url/")" googletagmanager
@@ -163,6 +167,7 @@ output=$(site_wp eval-file "$plugin/tests/stored-values.php" 2>&1) && ok 'odd st
 
 if [ -n "${BROWSER:-}" ]; then
 	site_wp option update pcga_google_analytics_id '' >/dev/null
+	site_wp option update pcga_wait_for_consent '' >/dev/null
 	cp "$plugin/tests/extra-fields.php" "$site/wp-content/mu-plugins/"
 	node "$plugin/tests/browser.js" "$url" || failures=$((failures + 1))
 fi
