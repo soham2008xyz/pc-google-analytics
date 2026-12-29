@@ -85,6 +85,8 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 
 [`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
 
+`callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. `text_secret` fields and types the plugin doesn't know get no checks.
+
 ## Development
 
 | Path | Contents |
