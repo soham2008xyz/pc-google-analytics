@@ -22,7 +22,7 @@ on:
       # The coding standard checks, which have their own workflow.
       - .github/workflows/lint.yml
       - phpcs.xml.dist
-      - eslint.config.js
+      - .oxlintrc.json
   pull_request:
     paths-ignore: *untested
 

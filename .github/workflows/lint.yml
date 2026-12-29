@@ -31,7 +31,7 @@ jobs:
       - name: Check PHP
         run: vendor/bin/phpcs
 
-      - name: Install ESLint
+      - name: Install Oxlint
         if: '!cancelled()'
         run: npm ci --no-audit --no-fund
 

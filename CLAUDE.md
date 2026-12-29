@@ -11,7 +11,7 @@ composer install          # PHPUnit and PHPCS; needed before tests/run.sh
 tests/run.sh 7.2          # all PHPUnit and HTTP tests on the newest WordPress 7.2.x
 npm ci && npx grunt       # rebuild assets/js/settings.min.js after editing settings.js; commit both
 vendor/bin/phpcs          # PHP coding standard (phpcs.xml.dist)
-npm run lint              # ESLint (eslint.config.js); needs npm ci
+npm run lint              # Oxlint (.oxlintrc.json); needs npm ci
 php tests/check-versions.php   # compare tests/versions.json with WordPress's supported versions
 ```
 
