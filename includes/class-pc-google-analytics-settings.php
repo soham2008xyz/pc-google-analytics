@@ -116,6 +116,72 @@ class Pc_Google_Analytics_Settings {
 	}
 
 	/**
+	 * Clean the submitted roles. Unlike an unsaved option, an empty list
+	 * means that no role is excluded.
+	 * @param  mixed $roles Submitted roles
+	 * @return array        Roles that exist on this site
+	 */
+	public static function sanitize_roles ( $roles ) {
+		return self::keep_known( $roles, array_keys( wp_roles()->roles ) );
+	}
+
+	/**
+	 * Keep the submitted values that are on a list
+	 * @param  mixed $values Submitted values
+	 * @param  array $known  Values to keep
+	 * @return array
+	 */
+	private static function keep_known ( $values, $known ) {
+		$values = is_array( $values ) ? array_map( 'strval', array_filter( $values, 'is_scalar' ) ) : array();
+
+		return array_values( array_unique( array_intersect( $values, array_map( 'strval', $known ) ) ) );
+	}
+
+	/**
+	 * Clean the value of a field that has no callback of its own. Checks only
+	 * what holds for every field of the type. Text is not changed, as added
+	 * fields may hold markup, encoded URLs or several email addresses.
+	 * @param  mixed $value Submitted value, or null if the form sent none
+	 * @param  array $field Field data
+	 * @return mixed        Value to save
+	 */
+	public static function sanitize_field ( $value, $field ) {
+		$type    = isset( $field['type'] ) ? $field['type'] : '';
+		$options = isset( $field['options'] ) && is_array( $field['options'] ) ? array_keys( $field['options'] ) : array();
+
+		switch ( $type ) {
+			case 'text':
+			case 'url':
+			case 'email':
+			case 'password':
+			case 'hidden':
+			case 'textarea':
+			case 'color':
+				return is_scalar( $value ) ? (string) $value : '';
+
+			case 'number':
+				return is_numeric( $value ) ? (string) $value : '';
+
+			case 'checkbox':
+				return 'on' === $value ? 'on' : '';
+
+			case 'radio':
+			case 'select':
+				$known = self::keep_known( array( $value ), $options );
+				return $known ? $known[0] : '';
+
+			case 'checkbox_multi':
+			case 'select_multi':
+				return self::keep_known( $value, $options );
+
+			case 'image':
+				return self::sanitize_image_id( $value );
+		}
+
+		return $value;
+	}
+
+	/**
 	 * Tell admins when the saved ID (such as an old UA- ID) cannot collect data
 	 * @return void
 	 */
@@ -244,7 +310,8 @@ class Pc_Google_Analytics_Settings {
 					'description'	=> __( 'Check if you want to disable tracking of some users by role', 'pc-google-analytics' ),
 					'type'			=> 'checkbox_multi',
 					'options'		=> array( 'administrator' => 'Administrator', 'author' => 'Author', 'contributor' => 'Contributor', 'editor' => 'Editor','subscriber'=>'Subscriber' ),
-					'default'		=> self::DEFAULT_EXCLUDED_ROLES
+					'default'		=> self::DEFAULT_EXCLUDED_ROLES,
+					'callback'		=> array( __CLASS__, 'sanitize_roles' )
 				)
 			)
 		);
@@ -290,6 +357,15 @@ class Pc_Google_Analytics_Settings {
 
 			$current_section = $this->current_tab();
 
+			// Defaults that the front end shares. WordPress doesn't store a value
+			// that equals a registered default, and defaults are registered only
+			// in the admin area, so other fields' defaults must not be registered.
+			$defaults = array(
+				'google_analytics_id' => '',
+				'disable_tracking'    => '',
+				'exclude_users'       => self::DEFAULT_EXCLUDED_ROLES,
+			);
+
 			foreach ( $this->settings as $section => $data ) {
 
 				if ( (string) $section !== $current_section ) continue;
@@ -303,17 +379,26 @@ class Pc_Google_Analytics_Settings {
 
 					$field = wp_parse_args( $field, array( 'label' => '' ) );
 
-					// Validation callback for field
-					$validation = '';
+					// A field's own callback wins, and an empty one turns the checks off
 					if ( isset( $field['callback'] ) ) {
-						$validation = $field['callback'];
-					} elseif ( isset( $field['type'] ) && 'image' === $field['type'] ) {
-						$validation = array( __CLASS__, 'sanitize_image_id' );
+						$validation = is_callable( $field['callback'] ) ? $field['callback'] : null;
+					} else {
+						$validation = function ( $value ) use ( $field ) {
+							return self::sanitize_field( $value, $field );
+						};
+					}
+
+					$args = array(
+						'type'              => in_array( $field['type'], array( 'checkbox_multi', 'select_multi' ), true ) ? 'array' : 'string',
+						'sanitize_callback' => $validation,
+					);
+					if ( isset( $field['default'], $defaults[ $field['id'] ] ) && $field['default'] === $defaults[ $field['id'] ] ) {
+						$args['default'] = $field['default'];
 					}
 
 					// Register field
 					$option_name = $this->base . $field['id'];
-					register_setting( $this->parent->_token . '_settings', $option_name, $validation );
+					register_setting( $this->parent->_token . '_settings', $option_name, $args );
 
 					// Tie the label to the input. Groups get a legend, and hidden inputs cannot have a label.
 					$args = array( 'field' => $field, 'prefix' => $this->base );
