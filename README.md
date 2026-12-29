@@ -172,7 +172,7 @@ Without `--update`, the script only checks that the template lists the same stri
 
 To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice) and `readme.txt`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. Composer reads the version from the tag. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 
