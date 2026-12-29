@@ -3,7 +3,7 @@
  * Plugin Name: PC Google Analytics
  * Plugin URI: https://github.com/soham2008xyz/pc-google-analytics
  * Description: Adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
- * Version: 1.3.3
+ * Version: 1.4.0
  * Author: Renderbit Technologies
  * Author URI: https://www.renderbit.com
  * Requires at least: 5.9
@@ -36,7 +36,7 @@ require_once( __DIR__ . '/includes/lib/class-pc-google-analytics-admin-api.php' 
  * @return Pc_Google_Analytics
  */
 function Pc_Google_Analytics () { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid -- See above.
-	$instance = Pc_Google_Analytics::instance( __FILE__, '1.3.3' );
+	$instance = Pc_Google_Analytics::instance( __FILE__, '1.4.0' );
 
 	if ( is_null( $instance->settings ) ) {
 		$instance->settings = Pc_Google_Analytics_Settings::instance( $instance );
