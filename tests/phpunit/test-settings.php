@@ -191,6 +191,65 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( array( 'pcga_extra_field' ), $this->registered_options() );
 	}
 
+	/** @dataProvider data_unknown_tabs */
+	public function test_an_unknown_tab_in_the_address_opens_the_first_one( $tab ) {
+		$this->add_second_section();
+		$_GET['tab'] = $tab;
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+
+		$this->assertContains( 'pcga_google_analytics_id', $this->registered_options() );
+		$this->assertNotContains( 'pcga_extra_field', $this->registered_options() );
+		$this->assertStringContainsString( 'name="pcga_google_analytics_id"', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="tab" value="standard" />', $html );
+		$this->assertMatchesRegularExpression( '/tab=standard" class="nav-tab nav-tab-active"/', $html );
+	}
+
+	/** Otherwise saving a tab that no longer exists would clear the first one. */
+	public function test_an_unknown_submitted_tab_registers_nothing() {
+		$this->add_second_section();
+		$_GET['tab'] = 'extra';
+		foreach ( self::data_unknown_tabs() as $args ) {
+			$_POST['tab'] = $args[0];
+			$this->settings->register_settings();
+			$this->assertSame( array(), $this->registered_options() );
+		}
+	}
+
+	public static function data_unknown_tabs() {
+		return array(
+			'unknown' => array( 'bogus' ),
+			'list'    => array( array( 'x' ) ),
+		);
+	}
+
+	/** @dataProvider data_added_tab_keys */
+	public function test_added_tabs_can_have_any_key( $key ) {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) use ( $key ) {
+			$settings[ $key ] = array(
+				'title'       => 'Extra',
+				'description' => '',
+				'fields'      => array(
+					array( 'id' => 'extra_field', 'label' => 'Extra field', 'description' => '', 'type' => 'text', 'placeholder' => '' ),
+				),
+			);
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		// WordPress adds slashes to the request.
+		$_GET['tab'] = wp_slash( (string) $key );
+		$this->settings->register_settings();
+		$this->assertSame( array( 'pcga_extra_field' ), $this->registered_options() );
+	}
+
+	public static function data_added_tab_keys() {
+		return array(
+			'capitals and space' => array( 'My Tab' ),
+			'quote'              => array( "Bob's" ),
+			'number'             => array( 0 ),
+		);
+	}
+
 	public function test_page_shows_every_field_and_the_saved_id() {
 		update_option( 'pcga_google_analytics_id', 'G-ABC123' );
 		$this->settings->register_settings();

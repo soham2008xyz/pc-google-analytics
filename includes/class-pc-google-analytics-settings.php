@@ -183,8 +183,8 @@ class Pc_Google_Analytics_Settings {
 	private function settings_fields () {
 
 		$settings['standard'] = array(
-			'title'					=> __( '', 'pc-google-analytics' ),
-			'description'			=> __( '', 'pc-google-analytics' ),
+			'title'					=> '',
+			'description'			=> '',
 			'fields'				=> array(
 				array(
 					'id' 			=> 'google_analytics_id',
@@ -231,25 +231,35 @@ class Pc_Google_Analytics_Settings {
 	}
 
 	/**
+	 * Find the submitted or open tab
+	 * @return string Key of a section in the settings, or '' for none
+	 */
+	private function current_tab () {
+		if ( ! is_array( $this->settings ) || ! $this->settings ) return '';
+
+		$posted = isset( $_POST['tab'] ) && '' !== $_POST['tab'];
+		$tab    = $posted ? $_POST['tab'] : ( isset( $_GET['tab'] ) ? $_GET['tab'] : '' );
+
+		// Not sanitize_key(), as added tabs can have keys with capitals or spaces
+		$tab = is_string( $tab ) ? wp_unslash( $tab ) : '';
+		if ( isset( $this->settings[ $tab ] ) ) return $tab;
+
+		// Saving an unknown tab as the first one would blank the first tab's options
+		return $posted ? '' : (string) array_key_first( $this->settings );
+	}
+
+	/**
 	 * Register plugin settings
 	 * @return void
 	 */
 	public function register_settings () {
 		if ( is_array( $this->settings ) ) {
 
-			// Check posted/selected tab
-			$current_section = '';
-			if ( isset( $_POST['tab'] ) && $_POST['tab'] ) {
-				$current_section = $_POST['tab'];
-			} else {
-				if ( isset( $_GET['tab'] ) && $_GET['tab'] ) {
-					$current_section = $_GET['tab'];
-				}
-			}
+			$current_section = $this->current_tab();
 
 			foreach ( $this->settings as $section => $data ) {
 
-				if ( $current_section && $current_section != $section ) continue;
+				if ( (string) $section !== $current_section ) continue;
 
 				// Add section to page
 				add_settings_section( $section, $data['title'], array( $this, 'settings_section' ), $this->parent->_token . '_settings' );
@@ -271,8 +281,6 @@ class Pc_Google_Analytics_Settings {
 					// Add field to page
 					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, array( 'field' => $field, 'prefix' => $this->base ) );
 				}
-
-				if ( ! $current_section ) break;
 			}
 		}
 	}
@@ -292,29 +300,19 @@ class Pc_Google_Analytics_Settings {
 		$html = '<div class="wrap" id="' . $this->parent->_token . '_settings">' . "\n";
 			$html .= '<h2>' . __( 'Google Analytics Settings' , 'pc-google-analytics' ) . '</h2>' . "\n";
 
-			$tab = '';
-			if ( isset( $_GET['tab'] ) && $_GET['tab'] ) {
-				$tab .= $_GET['tab'];
-			}
+			$tab = $this->current_tab();
 
 			// Show page tabs
 			if ( is_array( $this->settings ) && 1 < count( $this->settings ) ) {
 
 				$html .= '<h2 class="nav-tab-wrapper">' . "\n";
 
-				$c = 0;
 				foreach ( $this->settings as $section => $data ) {
 
 					// Set tab class
 					$class = 'nav-tab';
-					if ( ! isset( $_GET['tab'] ) ) {
-						if ( 0 == $c ) {
-							$class .= ' nav-tab-active';
-						}
-					} else {
-						if ( isset( $_GET['tab'] ) && $section == $_GET['tab'] ) {
-							$class .= ' nav-tab-active';
-						}
+					if ( (string) $section === $tab ) {
+						$class .= ' nav-tab-active';
 					}
 
 					// Set tab link
@@ -325,8 +323,6 @@ class Pc_Google_Analytics_Settings {
 
 					// Output tab
 					$html .= '<a href="' . $tab_link . '" class="' . esc_attr( $class ) . '">' . esc_html( $data['title'] ) . '</a>' . "\n";
-
-					++$c;
 				}
 
 				$html .= '</h2>' . "\n";
@@ -373,7 +369,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __clone () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
 	} // End __clone()
 
 	/**
@@ -382,7 +378,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __wakeup () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
 	} // End __wakeup()
 
 }
