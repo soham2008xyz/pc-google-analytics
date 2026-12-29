@@ -99,6 +99,17 @@ class Pc_Google_Analytics_Settings {
 	}
 
 	/**
+	 * Clean the value of an image field, which holds an attachment ID
+	 * @param  mixed      $id Submitted value
+	 * @return int|string     Attachment ID, or '' for no image
+	 */
+	public static function sanitize_image_id ( $id ) {
+		$id = is_scalar( $id ) ? absint( $id ) : 0;
+
+		return $id ? $id : '';
+	}
+
+	/**
 	 * Tell admins when the saved ID (such as an old UA- ID) cannot collect data
 	 * @return void
 	 */
@@ -226,6 +237,8 @@ class Pc_Google_Analytics_Settings {
 					$validation = '';
 					if ( isset( $field['callback'] ) ) {
 						$validation = $field['callback'];
+					} elseif ( isset( $field['type'] ) && 'image' === $field['type'] ) {
+						$validation = array( __CLASS__, 'sanitize_image_id' );
 					}
 
 					// Register field

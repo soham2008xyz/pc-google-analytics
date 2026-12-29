@@ -152,13 +152,13 @@ class Pc_Google_Analytics_Admin_API {
 
 			case 'image':
 				$image_thumb = '';
-				if ( $data ) {
-					$image_thumb = wp_get_attachment_thumb_url( $data );
+				if ( $data && is_numeric( $data ) ) {
+					$image_thumb = wp_get_attachment_thumb_url( (int) $data );
 				}
-				$html .= '<img id="' . $option_name . '_preview" class="image_preview" src="' . $image_thumb . '" /><br/>' . "\n";
-				$html .= '<input id="' . $option_name . '_button" type="button" data-uploader_title="' . __( 'Upload an image' , 'pc-google-analytics' ) . '" data-uploader_button_text="' . __( 'Use image' , 'pc-google-analytics' ) . '" class="image_upload_button button" value="'. __( 'Upload new image' , 'pc-google-analytics' ) . '" />' . "\n";
-				$html .= '<input id="' . $option_name . '_delete" type="button" class="image_delete_button button" value="'. __( 'Remove image' , 'pc-google-analytics' ) . '" />' . "\n";
-				$html .= '<input id="' . $option_name . '" class="image_data_field" type="hidden" name="' . $option_name . '" value="' . $data . '"/><br/>' . "\n";
+				$html .= '<img id="' . esc_attr( $option_name ) . '_preview" class="image_preview" src="' . esc_url( $image_thumb ) . '" /><br/>' . "\n";
+				$html .= '<input id="' . esc_attr( $option_name ) . '_button" type="button" data-uploader_title="' . esc_attr__( 'Upload an image' , 'pc-google-analytics' ) . '" data-uploader_button_text="' . esc_attr__( 'Use image' , 'pc-google-analytics' ) . '" class="image_upload_button button" value="'. esc_attr__( 'Upload new image' , 'pc-google-analytics' ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $option_name ) . '_delete" type="button" class="image_delete_button button" value="'. esc_attr__( 'Remove image' , 'pc-google-analytics' ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $option_name ) . '" class="image_data_field" type="hidden" name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $data ) . '"/><br/>' . "\n";
 			break;
 
 			case 'color':
