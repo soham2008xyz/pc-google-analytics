@@ -11,6 +11,9 @@ const { chromium } = require( 'playwright' );
 	const page = await browser.newPage();
 	page.on( 'pageerror', ( e ) => errors.push( e.message ) );
 	await page.goto( url + '/wp-login.php' );
+	// WordPress focuses the username field 200 ms after the page loads. Typing before
+	// then can put the password in that field, so the form is never sent.
+	await page.waitForSelector( '#user_login:focus' );
 	await page.fill( '#user_login', 'admin' );
 	await page.fill( '#user_pass', 'pw' );
 	await page.click( '#wp-submit' );
