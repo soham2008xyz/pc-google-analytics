@@ -73,11 +73,12 @@ function pc_google_analytics_front() {
 		 
         if($flag!='1'){ ?>
 	<!-- Google tag -->
-	<script async src="<?php echo esc_url( 'https://www.googletagmanager.com/gtm.js?id=' . $analytics_id ); ?>"></script>
+	<script async src="<?php echo esc_url( 'https://www.googletagmanager.com/gtag/js?id=' . $analytics_id ); ?>"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
 		gtag('js', new Date());
+		gtag('config', '<?php echo esc_js( $analytics_id ); ?>');
 	</script>
 <?php } }  
 add_action( 'wp_head', 'pc_google_analytics_front', 10 );
