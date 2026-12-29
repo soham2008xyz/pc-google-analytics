@@ -138,11 +138,12 @@ class Pc_Google_Analytics_Settings {
 	 * Clean the value of a field that has no callback of its own. Checks only
 	 * what holds for every field of the type. Text is not changed, as added
 	 * fields may hold markup, encoded URLs or several email addresses.
-	 * @param  mixed $value Submitted value, or null if the form sent none
-	 * @param  array $field Field data
-	 * @return mixed        Value to save
+	 * @param  mixed  $value       Submitted value, or null if the form sent none
+	 * @param  array  $field       Field data
+	 * @param  string $option_name Name of the option that holds the saved value
+	 * @return mixed               Value to save
 	 */
-	public static function sanitize_field ( $value, $field ) {
+	public static function sanitize_field ( $value, $field, $option_name ) {
 		$type    = isset( $field['type'] ) ? $field['type'] : '';
 		$options = isset( $field['options'] ) && is_array( $field['options'] ) ? array_keys( $field['options'] ) : array();
 
@@ -173,6 +174,10 @@ class Pc_Google_Analytics_Settings {
 
 			case 'image':
 				return self::sanitize_image_id( $value );
+
+			case 'text_secret':
+				// The form never shows the saved value, so an empty one means "no change"
+				return null === $value || '' === $value ? get_option( $option_name, '' ) : $value;
 		}
 
 		return $value;
@@ -364,12 +369,14 @@ class Pc_Google_Analytics_Settings {
 
 					$field = wp_parse_args( $field, array( 'label' => '' ) );
 
+					$option_name = $this->base . $field['id'];
+
 					// A field's own callback wins, and an empty one turns the checks off
 					if ( isset( $field['callback'] ) ) {
 						$validation = is_callable( $field['callback'] ) ? $field['callback'] : null;
 					} else {
-						$validation = function ( $value ) use ( $field ) {
-							return self::sanitize_field( $value, $field );
+						$validation = function ( $value ) use ( $field, $option_name ) {
+							return self::sanitize_field( $value, $field, $option_name );
 						};
 					}
 
@@ -382,7 +389,6 @@ class Pc_Google_Analytics_Settings {
 					}
 
 					// Register field
-					$option_name = $this->base . $field['id'];
 					register_setting( $this->parent->_token . '_settings', $option_name, $args );
 
 					// Tie the label to the input. Groups get a legend, and hidden inputs cannot have a label.

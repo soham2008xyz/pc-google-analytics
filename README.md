@@ -117,7 +117,9 @@ Each field needs an `id` and a `type`; the plugin skips fields without them. The
 
 To add a tab, add a section to `$settings` under its own key. A section takes a `title` (the tab's name), a `description` and a list of `fields`, all optional.
 
-`callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. `text_secret` fields and types the plugin doesn't know get no checks.
+`callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. Types the plugin doesn't know get no checks.
+
+A `text_secret` field never shows its saved value. Saving it empty keeps the value, unless the field has its own `callback`. To clear it, delete the option.
 
 ## Development
 

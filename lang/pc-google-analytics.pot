@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T11:45:47+00:00\n"
+"POT-Creation-Date: 2026-12-29T12:23:46+00:00\n"
 "Project-Id-Version: PC Google Analytics 1.3.3\n"
 "Report-Msgid-Bugs-To: https://github.com/soham2008xyz/pc-google-analytics/issues\n"
 "X-Domain: pc-google-analytics\n"
@@ -77,6 +77,12 @@ msgid "Save Settings"
 msgstr ""
 
 msgid "Cheatin&#8217; huh?"
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Saved. Leave empty to keep it."
 msgstr ""
 
 msgid "Upload an image"
