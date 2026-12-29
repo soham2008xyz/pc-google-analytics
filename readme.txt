@@ -64,6 +64,12 @@ Yes. Check "Wait for consent" in the settings. It is off by default. The plugin 
 
 Yes. Return false from the `pc_google_analytics_print_tag` filter to leave the tag out of a page. Post previews and the Customizer preview never get it by default. Use the `pc_google_analytics_config` filter to set the parameters of the `config` command. To add a CSP nonce, use WordPress's `wp_script_attributes` and `wp_inline_script_attributes` filters. [README.md](https://github.com/soham2008xyz/pc-google-analytics#change-the-tag-from-code) has examples.
 
+= How do I get updates? =
+
+While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
+
+Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+
 = Where can I get support? =
 
 Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). To report a bug, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.

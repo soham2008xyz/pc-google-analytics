@@ -9,6 +9,7 @@
  * Requires at least: 5.9
  * Tested up to: 7.2
  * Requires PHP: 7.4
+ * Update URI: https://github.com/soham2008xyz/pc-google-analytics
  *
  * Text Domain: pc-google-analytics
  * Domain Path: /lang/
@@ -21,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // Load plugin class files
 require_once( __DIR__ . '/includes/class-pc-google-analytics.php' );
 require_once( __DIR__ . '/includes/class-pc-google-analytics-settings.php' );
+require_once( __DIR__ . '/includes/class-pc-google-analytics-updater.php' );
 
 // Load plugin libraries
 require_once( __DIR__ . '/includes/lib/class-pc-google-analytics-admin-api.php' );
@@ -42,6 +44,7 @@ function Pc_Google_Analytics () {
 }
 
 Pc_Google_Analytics();
+( new Pc_Google_Analytics_Updater( plugin_basename( __FILE__ ) ) )->register();
 
 
 function pc_google_analytics_front() { 
