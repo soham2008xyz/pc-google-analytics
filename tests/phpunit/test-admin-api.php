@@ -43,7 +43,7 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public function test_input_fields( $type, $html_type ) {
 		$html = $this->html( $type, 'saved' );
 		$this->assertStringContainsString( '<input id="f" type="' . $html_type . '" name="x_f" placeholder="Hint" value="saved"', $html );
-		$this->assertStringContainsString( '<span class="description">About it</span>', $html );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
 	}
 
 	public static function data_input_types() {
@@ -139,6 +139,41 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'class="colorpicker"', $html );
 	}
 
+	/** @dataProvider data_single_types */
+	public function test_description_is_linked_to_a_single_input( $type ) {
+		$this->assertMatchesRegularExpression( '/<(?:input|select|textarea)\b(?=[^>]* id="f")(?=[^>]* aria-describedby="f-description")/', $this->html( $type ) );
+	}
+
+	public static function data_single_types() {
+		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'text_secret' ), array( 'textarea' ), array( 'checkbox' ), array( 'select' ), array( 'select_multi' ), array( 'color' ) );
+	}
+
+	/** @dataProvider data_group_types */
+	public function test_groups_have_a_fieldset_and_legend( $type ) {
+		$html = $this->html( $type, null, array( 'label' => 'Fruit' ) );
+		$this->assertStringContainsString( '<fieldset aria-describedby="f-description"><legend class="screen-reader-text"><span>Fruit</span></legend>', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-describedby' ) );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
+		$this->assertStringEndsWith( '</fieldset>', trim( $html ) );
+	}
+
+	public static function data_group_types() {
+		return array( array( 'checkbox_multi' ), array( 'radio' ), array( 'image' ) );
+	}
+
+	public function test_no_description_leaves_no_empty_element_or_broken_link() {
+		foreach ( array( 'text', 'checkbox_multi' ) as $type ) {
+			$this->assertStringNotContainsString( 'description', $this->html( $type, null, array( 'description' => '', 'label' => 'Fruit' ) ) );
+		}
+	}
+
+	public function test_label_and_description_keep_links_but_not_scripts() {
+		$text = '<a href="https://example.org/">Help</a><script>alert(1)</script>';
+		$html = $this->html( 'radio', null, array( 'label' => $text, 'description' => $text ) );
+		$this->assertSame( 2, substr_count( $html, '<a href="https://example.org/">Help</a>' ) );
+		$this->assertStringNotContainsString( '<script>', $html );
+	}
+
 	public function test_default_is_used_only_when_nothing_is_saved() {
 		$default = array( 'default' => 'fallback' );
 		$this->assertStringContainsString( 'value="fallback"', $this->html( 'text', null, $default ) );
@@ -206,6 +241,18 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'value="https://example.org/"', $html );
 		$this->assertStringNotContainsString( 'Other', $html );
 		$this->assertStringNotContainsString( 'Loose', $html );
+	}
+
+	/** Meta box fields sit in a <p>, which cannot hold a <p> or <fieldset>. */
+	public function test_meta_box_fields_use_only_inline_elements() {
+		$post = self::factory()->post->create_and_get();
+		foreach ( array( 'text', 'radio' ) as $type ) {
+			$field = array( 'id' => 'f', 'type' => $type, 'label' => 'Fruit', 'description' => 'About it', 'placeholder' => '', 'options' => array( 'a' => 'Apple' ) );
+			$html  = get_echo( array( $this->api, 'display_meta_box_field' ), array( $field, $post ) );
+			$this->assertStringContainsString( '<span class="description" id="f-description">About it</span>', $html );
+			$this->assertStringNotContainsString( '<fieldset', $html );
+			$this->assertSame( 1, substr_count( $html, '<p' ) );
+		}
 	}
 
 	public function test_meta_box_is_empty_without_fields() {

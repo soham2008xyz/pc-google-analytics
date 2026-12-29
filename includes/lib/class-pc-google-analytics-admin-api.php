@@ -5,6 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class Pc_Google_Analytics_Admin_API {
 
 	/**
+	 * Field types that show several controls, so one label cannot name them.
+	 * @var 	array
+	 */
+	const GROUP_TYPES = array( 'checkbox_multi', 'radio', 'image' );
+
+	/**
 	 * Constructor function
 	 */
 	public function __construct () {
@@ -67,12 +73,28 @@ class Pc_Google_Analytics_Admin_API {
 
 		$html = '';
 
+		$description_id = $field['id'] . '-description';
+		$described_by = '';
+		if ( ! empty( $field['description'] ) ) {
+			$described_by = ' aria-describedby="' . esc_attr( $description_id ) . '"';
+		}
+
+		// Meta box fields sit in a <p>, which cannot hold a <fieldset>
+		$is_group = ! $post && in_array( $field['type'], self::GROUP_TYPES, true );
+		if ( $is_group ) {
+			$html .= '<fieldset' . $described_by . '>';
+			if ( ! empty( $field['label'] ) ) {
+				$html .= '<legend class="screen-reader-text"><span>' . wp_kses_post( $field['label'] ) . '</span></legend>';
+			}
+			$html .= "\n";
+		}
+
 		switch( $field['type'] ) {
 
 			case 'text':
 			case 'url':
 			case 'email':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" class="regular-text"' . $described_by . ' />' . "\n";
 			break;
 
 			case 'password':
@@ -87,15 +109,15 @@ class Pc_Google_Analytics_Admin_API {
 				if ( isset( $field['max'] ) ) {
 					$max = ' max="' . esc_attr( $field['max'] ) . '"';
 				}
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '"' . $min . '' . $max . '/>' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '"' . $min . '' . $max . $described_by . '/>' . "\n";
 			break;
 
 			case 'text_secret':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="" />' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value=""' . $described_by . ' />' . "\n";
 			break;
 
 			case 'textarea':
-				$html .= '<textarea id="' . esc_attr( $field['id'] ) . '" rows="5" cols="50" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $data ) . '</textarea><br/>'. "\n";
+				$html .= '<textarea id="' . esc_attr( $field['id'] ) . '" rows="5" cols="50" name="' . esc_attr( $option_name ) . '"' . $described_by . ' placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $data ) . '</textarea><br/>'. "\n";
 			break;
 
 			case 'checkbox':
@@ -103,7 +125,7 @@ class Pc_Google_Analytics_Admin_API {
 				if ( $data && 'on' == $data ) {
 					$checked = 'checked="checked"';
 				}
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" ' . $checked . '/>' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" ' . $checked . $described_by . '/>' . "\n";
 			break;
 
 			case 'checkbox_multi':
@@ -127,7 +149,7 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'select':
-				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '">';
+				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '"' . $described_by . '>';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
 					if ( $k == $data ) {
@@ -139,7 +161,7 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'select_multi':
-				$html .= '<select name="' . esc_attr( $option_name ) . '[]" id="' . esc_attr( $field['id'] ) . '" multiple="multiple">';
+				$html .= '<select name="' . esc_attr( $option_name ) . '[]" id="' . esc_attr( $field['id'] ) . '" multiple="multiple"' . $described_by . '>';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
 					if ( is_array( $data ) && in_array( $k, $data ) ) {
@@ -163,7 +185,7 @@ class Pc_Google_Analytics_Admin_API {
 
 			case 'color':
 				?><div class="color-picker" style="position:relative;">
-			        <input type="text" name="<?php esc_attr_e( $option_name ); ?>" class="color" value="<?php esc_attr_e( $data ); ?>" />
+			        <input id="<?php echo esc_attr( $field['id'] ); ?>" type="text" name="<?php esc_attr_e( $option_name ); ?>" class="color" value="<?php esc_attr_e( $data ); ?>"<?php echo $described_by; ?> />
 			        <div style="position:absolute;background:#FFF;z-index:99;border-radius:100%;" class="colorpicker"></div>
 			    </div>
 			    <?php
@@ -171,25 +193,16 @@ class Pc_Google_Analytics_Admin_API {
 
 		} 
 
-		switch( $field['type'] ) {
+		if ( $described_by ) {
+			$tag = $post ? 'span' : 'p';
+			if ( $post && in_array( $field['type'], array( 'checkbox_multi', 'radio', 'select_multi' ), true ) ) {
+				$html .= '<br/>';
+			}
+			$html .= '<' . $tag . ' class="description" id="' . esc_attr( $description_id ) . '">' . wp_kses_post( $field['description'] ) . '</' . $tag . '>' . "\n";
+		}
 
-			case 'checkbox_multi':
-			case 'radio':
-			case 'select_multi':
-				$html .= '<br/><span class="description">' . $field['description'] . '</span>';
-			break;
-
-			default:
-				if ( ! $post ) {
-					$html .= '<label for="' . esc_attr( $field['id'] ) . '">' . "\n";
-				}
-
-				$html .= '<span class="description">' . $field['description'] . '</span>' . "\n";
-
-				if ( ! $post ) {
-					$html .= '</label>' . "\n";
-				}
-			break;
+		if ( $is_group ) {
+			$html .= '</fieldset>' . "\n";
 		}
 
 		if ( ! $echo ) {

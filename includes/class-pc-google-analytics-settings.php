@@ -245,8 +245,14 @@ class Pc_Google_Analytics_Settings {
 					$option_name = $this->base . $field['id'];
 					register_setting( $this->parent->_token . '_settings', $option_name, $validation );
 
+					// Tie the label to the input. Groups get a legend, and hidden inputs cannot have a label.
+					$args = array( 'field' => $field, 'prefix' => $this->base );
+					if ( isset( $field['type'] ) && 'hidden' !== $field['type'] && ! in_array( $field['type'], Pc_Google_Analytics_Admin_API::GROUP_TYPES, true ) ) {
+						$args['label_for'] = $field['id'];
+					}
+
 					// Add field to page
-					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, array( 'field' => $field, 'prefix' => $this->base ) );
+					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, $args );
 				}
 
 				if ( ! $current_section ) break;
@@ -267,7 +273,7 @@ class Pc_Google_Analytics_Settings {
 
 		// Build page HTML
 		$html = '<div class="wrap" id="' . $this->parent->_token . '_settings">' . "\n";
-			$html .= '<h2>' . __( 'Google Analytics Settings' , 'pc-google-analytics' ) . '</h2>' . "\n";
+			$html .= '<h1>' . esc_html__( 'Google Analytics Settings' , 'pc-google-analytics' ) . '</h1>' . "\n";
 
 			$tab = '';
 			if ( isset( $_GET['tab'] ) && $_GET['tab'] ) {
@@ -277,7 +283,7 @@ class Pc_Google_Analytics_Settings {
 			// Show page tabs
 			if ( is_array( $this->settings ) && 1 < count( $this->settings ) ) {
 
-				$html .= '<h2 class="nav-tab-wrapper">' . "\n";
+				$html .= '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Secondary menu' ) . '">' . "\n";
 
 				$c = 0;
 				foreach ( $this->settings as $section => $data ) {
@@ -306,7 +312,7 @@ class Pc_Google_Analytics_Settings {
 					++$c;
 				}
 
-				$html .= '</h2>' . "\n";
+				$html .= '</nav>' . "\n";
 			}
 
 			$html .= '<form method="post" action="options.php" enctype="multipart/form-data">' . "\n";
