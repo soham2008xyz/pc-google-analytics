@@ -55,6 +55,10 @@ In Google Analytics, go to Admin > Data streams and click your stream. Copy the 
 
 No. Google has shut down Universal Analytics, so UA- IDs no longer collect data. Create a Google Analytics 4 property and enter its G- ID instead.
 
+= Which users can I leave out of tracking? =
+
+On the settings page, tick any role on your site, including roles that other plugins add. On multisite, super admins count as administrators.
+
 = How do I get updates? =
 
 While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.

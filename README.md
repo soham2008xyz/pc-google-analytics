@@ -66,7 +66,7 @@ Version 1.3.3 and earlier don't have this check, so install the next version by 
 | --- | --- | --- |
 | Google Analytics ID | `pcga_google_analytics_id` | The plugin adds no tag until this holds a `G-` or `GT-` ID. |
 | Disable Tracking | `pcga_disable_tracking` | `on` removes the tag for everyone. |
-| Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. |
+| Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. Roles from other plugins are included. On multisite, super admins count as administrators. |
 
 The settings stay in the database after you delete the plugin.
 
