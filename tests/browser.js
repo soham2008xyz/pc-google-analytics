@@ -89,6 +89,8 @@ const { chromium } = require( 'playwright' );
 	console.log( '  ok   save settings' );
 
 	await page.click( '.nav-tab:text-is("Extra")' );
+	assert.strictEqual( await page.locator( 'script[src*="settings.js"], script[src*="farbtastic"], script[src*="media-editor"]' ).count(), 0 );
+	console.log( '  ok   no extra scripts on a tab that needs none' );
 	await page.fill( '#test_extra', 'hello' );
 	await page.click( 'input[name=Submit]' );
 	await page.waitForURL( /settings-updated/ );
