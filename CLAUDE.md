@@ -43,7 +43,7 @@ Things that are easy to miss:
 
 - An option's name is `pcga_` plus the field's `id`. The page slug, settings group and filter names start with `pc_google_analytics` instead.
 - The `pc_google_analytics_settings_fields` filter is public: site owners add fields and tabs with it (see `README.md`). The built-in fields don't use the colour, image and other extra field types, or `settings.js`, but added fields can, so they aren't dead code.
-- The filter runs on `init` at priority 11, after translations load at 0.
+- The filter runs on `wp_loaded`, after translations load and other plugins add their roles on `init`.
 - `register_settings()` registers only the current tab's fields (the first tab by default). This stops WordPress from blanking the other tabs' options on save.
 - `is_valid_tag_id()` checks the ID both on save and before printing, as old `UA-` IDs may still be in the database.
 - `DEFAULT_EXCLUDED_ROLES` applies only until `pcga_exclude_users` is first saved. A saved empty value means no role is excluded. The front end and the settings page must use the same default.
@@ -54,12 +54,13 @@ Things that are easy to miss:
 - `tests/run.sh` tests a copy of the plugin: the root `*.php` files, `includes`, `assets` and `lang`. If the plugin needs a new top-level folder, add it to the `cp` line there.
 - Any PHP or WordPress notice from the plugin during the HTTP tests is a failure.
 - CI tests every pair in `tests/versions.json`. The "Version list is up to date" job fails when WordPress changes its supported versions; fix it by editing that file.
-- Changes to only the files in `paths-ignore` (`.github/workflows/tests.yml`), such as Markdown, don't start CI.
+- Changes to only the files in `paths-ignore` (`.github/workflows/tests.yml`), such as Markdown, don't start the tests.
+- `tests/check-archive.sh` checks that `git archive`, which Composer installs, holds the same files as the zip. For a new top-level file, add it to `.gitattributes` (`export-ignore`) or to the list in `bin/build-zip.sh`. It checks the last commit, and runs on every push (`archive.yml`).
 - Keep PHPUnit at 9.x, which WordPress's test library needs.
 
 ## Releases
 
-Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Run `npm ci && bin/check-release.sh` to check this and that `settings.min.js` is up to date.
+Set the same version in `pc-google-analytics.php` (header and `instance()` call) and `readme.txt` (`Stable tag`), and add it to `changelog.txt` and to the changelog in `readme.txt`. Run `npm ci && bin/check-release.sh` to check this and that `settings.min.js` is up to date. `composer.json` has no version, as Composer reads it from the tag.
 
 After the change is on `master` and its tests pass, push a tag that is the version alone (`1.4`, not `v1.4`). `.github/workflows/release.yml` then repeats the checks, builds the zip and publishes the GitHub release, with the changelog entry as its notes. It doesn't wait for the tests. Pull requests run the same checks and build, but publish nothing. `tests/check-release.sh` tests the check script.
 

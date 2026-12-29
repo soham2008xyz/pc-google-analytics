@@ -134,6 +134,7 @@ class Test_Updater extends WP_UnitTestCase {
 
 	public function test_details_window_links_to_the_release() {
 		$details = apply_filters( 'plugins_api', false, 'plugin_information', (object) array( 'slug' => 'pc-google-analytics' ) );
+		$this->assertSame( 'PC Google Analytics', $details->name );
 		$this->assertSame( '99.1', $details->version );
 		$this->assertStringContainsString( 'href="' . self::RELEASE . 'tag/99.1"', $details->sections['changelog'] );
 		$this->assertFalse( apply_filters( 'plugins_api', false, 'plugin_information', (object) array( 'slug' => 'other' ) ) );

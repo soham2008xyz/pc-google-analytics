@@ -34,7 +34,8 @@ class Test_Tag extends WP_UnitTestCase {
 		update_option( 'pcga_google_analytics_id', $id );
 		$html = get_echo( 'pc_google_analytics_front' );
 
-		$this->assertStringContainsString( '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $id . '"></script>', $html );
+		// Attributes and their order depend on the WordPress version and the theme.
+		$this->assertMatchesRegularExpression( '~<script\b(?=[^>]* async\b)[^>]* src="https://www\.googletagmanager\.com/gtag/js\?id=' . $id . '"[^>]*></script>~', $html );
 		$this->assertStringContainsString( 'window.dataLayer = window.dataLayer || [];', $html );
 		$this->assertStringContainsString( "gtag('js', new Date());", $html );
 		$this->assertStringContainsString( "gtag('config', '" . $id . "');", $html );
@@ -125,5 +126,132 @@ class Test_Tag extends WP_UnitTestCase {
 		$this->log_in( '' );
 		update_option( 'pcga_exclude_users', self::ALL_ROLES );
 		$this->assertTracked();
+	}
+
+	/** A super admin often has no role on a site, but can do all an administrator can. */
+	public function test_super_admins_count_as_administrators() {
+		$this->skipWithoutMultisite();
+		$user = $this->log_in( '' );
+		$this->assertTracked( 'before becoming a super admin' );
+
+		grant_super_admin( $user->ID );
+		$this->assertNotTracked( 'by default' );
+
+		update_option( 'pcga_exclude_users', array( 'administrator' ) );
+		$this->assertNotTracked( 'administrators excluded' );
+
+		update_option( 'pcga_exclude_users', array( 'editor' ) );
+		$this->assertTracked( 'only editors excluded' );
+	}
+
+	/** On a single site, is_super_admin() is true for anyone who can delete users. */
+	public function test_only_multisite_has_super_admins() {
+		$this->log_in( 'editor' )->add_cap( 'delete_users' );
+		$this->assertTracked();
+	}
+
+	public function test_a_filter_can_leave_the_tag_out() {
+		add_filter( 'pc_google_analytics_print_tag', '__return_false' );
+		$this->assertNotTracked();
+	}
+
+	public function test_the_filter_cannot_override_the_settings() {
+		add_filter( 'pc_google_analytics_print_tag', '__return_true' );
+		update_option( 'pcga_disable_tracking', 'on' );
+		$this->assertNotTracked( 'tracking off' );
+
+		delete_option( 'pcga_disable_tracking' );
+		update_option( 'pcga_google_analytics_id', 'UA-1-1' );
+		$this->assertNotTracked( 'unusable ID' );
+	}
+
+	public function test_post_previews_are_skipped_unless_filtered() {
+		$this->go_to( add_query_arg( 'preview', 'true', get_permalink( self::factory()->post->create() ) ) );
+		$this->assertTrue( is_preview() );
+		$this->assertNotTracked();
+
+		add_filter( 'pc_google_analytics_print_tag', '__return_true' );
+		$this->assertTracked();
+	}
+
+	public function test_the_customizer_preview_is_skipped() {
+		require_once ABSPATH . WPINC . '/class-wp-customize-manager.php';
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$GLOBALS['wp_customize'] = new WP_Customize_Manager();
+		$GLOBALS['wp_customize']->start_previewing_theme();
+		$previewing = is_customize_preview();
+		$html       = get_echo( 'pc_google_analytics_front' );
+		$GLOBALS['wp_customize']->stop_previewing_theme();
+		unset( $GLOBALS['wp_customize'] );
+
+		$this->assertTrue( $previewing );
+		$this->assertSame( '', $html );
+	}
+
+	public function test_config_parameters_can_be_filtered() {
+		add_filter( 'pc_google_analytics_config', function ( $config, $id ) {
+			return array( 'send_page_view' => false, 'page_title' => $id . '</script>' );
+		}, 10, 2 );
+		$html = get_echo( 'pc_google_analytics_front' );
+
+		$this->assertStringContainsString( "gtag('config', 'G-ABC123', {\"send_page_view\":false,\"page_title\":\"G-ABC123\\u003C", $html );
+		$this->assertSame( 2, substr_count( $html, '</script>' ) );
+	}
+
+	/** @dataProvider data_unusable_configs */
+	public function test_unusable_config_parameters_are_ignored( $config ) {
+		add_filter( 'pc_google_analytics_config', function () use ( $config ) {
+			return $config;
+		} );
+		$this->assertStringContainsString( "gtag('config', 'G-ABC123');", get_echo( 'pc_google_analytics_front' ) );
+	}
+
+	public static function data_unusable_configs() {
+		return array(
+			'null'            => array( null ),
+			'string'          => array( 'a' ),
+			'not JSON'        => array( array( 'a' => INF ) ),
+		);
+	}
+
+	public function test_wordpress_filters_can_add_a_nonce_to_every_script() {
+		update_option( 'pcga_wait_for_consent', 'on' );
+		$add_nonce = function ( $attributes ) {
+			$attributes['nonce'] = 'abc';
+			return $attributes;
+		};
+		add_filter( 'wp_script_attributes', $add_nonce );
+		add_filter( 'wp_inline_script_attributes', $add_nonce );
+		$html = get_echo( 'pc_google_analytics_front' );
+
+		$this->assertSame( 3, substr_count( $html, '<script' ) );
+		$this->assertSame( 3, substr_count( $html, 'nonce="abc"' ) );
+	}
+
+	/** @dataProvider data_consent_off */
+	public function test_consent_commands_are_off_by_default( $value ) {
+		if ( null !== $value ) {
+			update_option( 'pcga_wait_for_consent', $value );
+		}
+		$this->assertStringNotContainsString( "'consent'", get_echo( 'pc_google_analytics_front' ) );
+		$this->assertFalse( apply_filters( 'wp_consent_api_registered_pc-google-analytics/pc-google-analytics.php', false ) );
+	}
+
+	public static function data_consent_off() {
+		return array( 'never saved' => array( null ), 'empty' => array( '' ), 'list' => array( array( 'on' ) ) );
+	}
+
+	public function test_consent_is_denied_before_the_config_command() {
+		update_option( 'pcga_wait_for_consent', 'on' );
+		$html = get_echo( 'pc_google_analytics_front' );
+
+		$default = strpos( $html, "gtag('consent', 'default'" );
+		$this->assertIsInt( $default );
+		$this->assertLessThan( strpos( $html, 'gtag/js?id=' ), $default );
+		$this->assertLessThan( strpos( $html, "gtag('config'" ), $default );
+		foreach ( array( 'ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage' ) as $type ) {
+			$this->assertStringContainsString( "$type: 'denied'", $html );
+		}
+		$this->assertTrue( apply_filters( 'wp_consent_api_registered_pc-google-analytics/pc-google-analytics.php', false ) );
 	}
 }

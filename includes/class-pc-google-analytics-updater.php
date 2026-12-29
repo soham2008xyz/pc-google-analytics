@@ -53,7 +53,7 @@ class Pc_Google_Analytics_Updater {
 		}
 		$url = esc_url( $release['url'] );
 		return (object) array(
-			'name'     => 'Google Analytics for WordPress',
+			'name'     => 'PC Google Analytics',
 			'slug'     => self::SLUG,
 			'version'  => $release['version'],
 			'homepage' => 'https://github.com/' . self::REPOSITORY,
@@ -74,7 +74,7 @@ class Pc_Google_Analytics_Updater {
 			return $source;
 		}
 		$target = trailingslashit( $remote_source ) . $folder . '/';
-		return $wp_filesystem->move( $source, $target ) ? $target : new WP_Error( 'pcga_move_failed', __( 'Could not copy file.' ), $target );
+		return $wp_filesystem->move( $source, $target ) ? $target : new WP_Error( 'pcga_move_failed', __( 'Could not copy file.' ), $target ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own string.
 	}
 
 	/**

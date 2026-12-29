@@ -43,7 +43,7 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public function test_input_fields( $type, $html_type ) {
 		$html = $this->html( $type, 'saved' );
 		$this->assertStringContainsString( '<input id="f" type="' . $html_type . '" name="x_f" placeholder="Hint" value="saved"', $html );
-		$this->assertStringContainsString( '<span class="description">About it</span>', $html );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
 	}
 
 	public static function data_input_types() {
@@ -83,6 +83,29 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public function test_secret_text_is_never_shown() {
 		$html = $this->html( 'text_secret', 'hunter2' );
 		$this->assertStringContainsString( 'value=""', $html );
+		$this->assertStringNotContainsString( 'hunter2', $html );
+	}
+
+	public function test_secret_text_shows_a_hint_only_when_a_value_is_saved() {
+		$this->assertStringContainsString( 'Saved. Leave empty to keep it.', $this->html( 'text_secret', 'hunter2' ) );
+		$this->assertStringContainsString( 'Saved. Leave empty to keep it.', $this->html( 'text_secret', '0' ) );
+		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', '' ) );
+		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', null, array( 'default' => 'fallback' ) ) );
+	}
+
+	public function test_secret_text_hint_is_linked_to_the_input() {
+		$html = $this->html( 'text_secret', 'hunter2' );
+		$this->assertStringContainsString( ' aria-describedby="f-saved f-description" />', $html );
+		$this->assertStringContainsString( '<em id="f-saved">', $html );
+		$this->assertStringContainsString( ' aria-describedby="f-saved" />', $this->html( 'text_secret', 'hunter2', array( 'description' => '' ) ) );
+		$this->assertStringNotContainsString( 'f-saved', $this->html( 'text_secret' ) );
+	}
+
+	/** Its own callback decides what an empty value does. */
+	public function test_secret_text_with_a_callback_does_not_promise_to_keep_the_value() {
+		$html = $this->html( 'text_secret', 'hunter2', array( 'callback' => 'strtoupper' ) );
+		$this->assertStringContainsString( 'Saved.', $html );
+		$this->assertStringNotContainsString( 'Leave empty', $html );
 		$this->assertStringNotContainsString( 'hunter2', $html );
 	}
 
@@ -230,8 +253,52 @@ class Test_Admin_API extends WP_UnitTestCase {
 
 	public function test_color_field() {
 		$html = $this->html( 'color', '#ff0000' );
-		$this->assertStringContainsString( 'name="x_f" class="color" value="#ff0000"', $html );
-		$this->assertStringContainsString( 'class="colorpicker"', $html );
+		$this->assertStringContainsString( '<input id="f" type="text" name="x_f" class="color" value="#ff0000"', $html );
+	}
+
+	public function test_color_field_is_not_translated() {
+		$translate = function ( $translation, $text ) {
+			return in_array( $text, array( 'x_f', '#ff0000' ), true ) ? 'translated' : $translation;
+		};
+		add_filter( 'gettext', $translate, 10, 2 );
+		$html = $this->html( 'color', '#ff0000' );
+		remove_filter( 'gettext', $translate, 10 );
+		$this->assertStringNotContainsString( 'translated', $html );
+	}
+
+	/** @dataProvider data_single_types */
+	public function test_description_is_linked_to_a_single_input( $type ) {
+		$this->assertMatchesRegularExpression( '/<(?:input|select|textarea)\b(?=[^>]* id="f")(?=[^>]* aria-describedby="f-description")/', $this->html( $type ) );
+	}
+
+	public static function data_single_types() {
+		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'text_secret' ), array( 'textarea' ), array( 'checkbox' ), array( 'select' ), array( 'select_multi' ), array( 'color' ) );
+	}
+
+	/** @dataProvider data_group_types */
+	public function test_groups_have_a_fieldset_and_legend( $type ) {
+		$html = $this->html( $type, null, array( 'label' => 'Fruit' ) );
+		$this->assertStringContainsString( '<fieldset aria-describedby="f-description"><legend class="screen-reader-text"><span>Fruit</span></legend>', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-describedby' ) );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
+		$this->assertStringEndsWith( '</fieldset>', trim( $html ) );
+	}
+
+	public static function data_group_types() {
+		return array( array( 'checkbox_multi' ), array( 'radio' ), array( 'image' ) );
+	}
+
+	public function test_no_description_leaves_no_empty_element_or_broken_link() {
+		foreach ( array( 'text', 'checkbox_multi' ) as $type ) {
+			$this->assertStringNotContainsString( 'description', $this->html( $type, null, array( 'description' => '', 'label' => 'Fruit' ) ) );
+		}
+	}
+
+	public function test_label_and_description_keep_links_but_not_scripts() {
+		$text = '<a href="https://example.org/">Help</a><script>alert(1)</script>';
+		$html = $this->html( 'radio', null, array( 'label' => $text, 'description' => $text ) );
+		$this->assertSame( 2, substr_count( $html, '<a href="https://example.org/">Help</a>' ) );
+		$this->assertStringNotContainsString( '<script>', $html );
 	}
 
 	public function test_default_is_used_only_when_nothing_is_saved() {
@@ -246,10 +313,15 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'name="plain" placeholder="" value="saved"', $html );
 	}
 
-	public function test_can_return_the_html() {
+	/** @dataProvider data_returned_types */
+	public function test_can_return_the_html( $type ) {
 		$this->expectOutputString( '' );
-		$html = $this->api->display_field( array( 'id' => 'f', 'type' => 'text', 'description' => '', 'placeholder' => '' ), false, false );
+		$html = $this->api->display_field( array( 'id' => 'f', 'type' => $type, 'description' => '', 'placeholder' => '' ), false, false );
 		$this->assertStringContainsString( '<input id="f"', $html );
+	}
+
+	public static function data_returned_types() {
+		return array( array( 'text' ), array( 'color' ) );
 	}
 
 	/** Other plugins built from the same template use this filter for their own fields. */

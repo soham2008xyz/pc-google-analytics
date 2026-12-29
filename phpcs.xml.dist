@@ -49,26 +49,19 @@ Don't add lines for new code. Fix the report, or if it is wrong, add a
 		<exclude name="Squiz.Functions.MultiLineFunctionDeclaration"/>
 		<exclude name="Squiz.Strings.ConcatenationSpacing"/>
 		<exclude name="Squiz.WhiteSpace.SuperfluousWhitespace"/>
-		<exclude name="Universal.WhiteSpace.CommaSpacing"/>
 		<exclude name="Universal.WhiteSpace.DisallowInlineTabs"/>
 		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
 		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
 		<exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
-		<exclude name="WordPress.WhiteSpace.OperatorSpacing"/>
 
 		<!-- To do: fix these by hand. Option keys can be integers while saved
 		     values are strings, so "==" needs a cast, not only "===". -->
 		<exclude name="Universal.Operators.StrictComparisons"/>
 		<exclude name="WordPress.PHP.YodaConditions"/>
 
-		<!-- To do: #39 (colour fields translate their value). -->
-		<exclude name="WordPress.WP.I18n.MissingArgDomain"/>
-		<exclude name="WordPress.WP.I18n.NonSingularStringLiteralText"/>
-
 		<!-- To keep: other code may use these public names. The settings hook's
 		     name starts with $_token, which the sniff can't read. -->
 		<exclude name="PSR2.Classes.PropertyDeclaration.Underscore"/>
-		<exclude name="PSR2.Methods.MethodDeclaration.Underscore"/>
 		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
 		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound"/>
 	</rule>

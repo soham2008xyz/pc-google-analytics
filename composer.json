@@ -1,6 +1,7 @@
 {
     "name": "soham2008xyz/pc-google-analytics",
-    "version": "1.3.3",
+    "description": "A small WordPress plugin that adds the Google tag to your site",
+    "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=7.4",
         "composer/installers": "~2.2"

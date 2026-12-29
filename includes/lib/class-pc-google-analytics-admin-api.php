@@ -5,6 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class Pc_Google_Analytics_Admin_API {
 
 	/**
+	 * Field types that show several controls, so one label cannot name them.
+	 * @var 	array
+	 */
+	const GROUP_TYPES = array( 'checkbox_multi', 'radio', 'image' );
+
+	/**
 	 * Generate HTML for displaying fields
 	 * @param  array         $data Field data, or an array with the field data in 'field' and the option name's prefix in 'prefix'
 	 * @param  mixed         $post Not used. Kept so that $echo stays the third argument
@@ -50,12 +56,27 @@ class Pc_Google_Analytics_Admin_API {
 
 		$html = '';
 
+		$description_id = $field['id'] . '-description';
+		$described_by = '';
+		if ( ! empty( $field['description'] ) ) {
+			$described_by = ' aria-describedby="' . esc_attr( $description_id ) . '"';
+		}
+
+		$is_group = in_array( $field['type'], self::GROUP_TYPES, true );
+		if ( $is_group ) {
+			$html .= '<fieldset' . $described_by . '>';
+			if ( ! empty( $field['label'] ) ) {
+				$html .= '<legend class="screen-reader-text"><span>' . wp_kses_post( $field['label'] ) . '</span></legend>';
+			}
+			$html .= "\n";
+		}
+
 		switch( $field['type'] ) {
 
 			case 'text':
 			case 'url':
 			case 'email':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" class="regular-text"' . $described_by . ' />' . "\n";
 			break;
 
 			case 'password':
@@ -70,15 +91,23 @@ class Pc_Google_Analytics_Admin_API {
 				if ( isset( $field['max'] ) ) {
 					$max = ' max="' . esc_attr( $field['max'] ) . '"';
 				}
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '"' . $min . '' . $max . '/>' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '"' . $min . '' . $max . $described_by . '/>' . "\n";
 			break;
 
 			case 'text_secret':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="" />' . "\n";
+				// Say that a value is saved, without showing it. A field's own callback may not keep it.
+				$hint   = '';
+				$linked = $described_by;
+				if ( ! in_array( $option, array( false, null, '' ), true ) ) {
+					$hint = isset( $field['callback'] ) ? __( 'Saved.', 'pc-google-analytics' ) : __( 'Saved. Leave empty to keep it.', 'pc-google-analytics' );
+					$hint = '<em id="' . esc_attr( $field['id'] ) . '-saved">' . esc_html( $hint ) . '</em>' . "\n";
+					$linked = ' aria-describedby="' . esc_attr( $field['id'] . '-saved' . ( $described_by ? ' ' . $description_id : '' ) ) . '"';
+				}
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value=""' . $linked . ' />' . "\n" . $hint;
 			break;
 
 			case 'textarea':
-				$html .= '<textarea id="' . esc_attr( $field['id'] ) . '" rows="5" cols="50" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $data ) . '</textarea><br/>'. "\n";
+				$html .= '<textarea id="' . esc_attr( $field['id'] ) . '" rows="5" cols="50" name="' . esc_attr( $option_name ) . '"' . $described_by . ' placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $data ) . '</textarea><br/>'. "\n";
 			break;
 
 			case 'checkbox':
@@ -86,7 +115,7 @@ class Pc_Google_Analytics_Admin_API {
 				if ( $data && 'on' == $data ) {
 					$checked = 'checked="checked"';
 				}
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" ' . $checked . '/>' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" ' . $checked . $described_by . '/>' . "\n";
 			break;
 
 			case 'checkbox_multi':
@@ -110,7 +139,7 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'select':
-				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '">';
+				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '"' . $described_by . '>';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
 					if ( is_scalar( $data ) && (string) $k === (string) $data ) {
@@ -122,7 +151,7 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'select_multi':
-				$html .= '<select name="' . esc_attr( $option_name ) . '[]" id="' . esc_attr( $field['id'] ) . '" multiple="multiple">';
+				$html .= '<select name="' . esc_attr( $option_name ) . '[]" id="' . esc_attr( $field['id'] ) . '" multiple="multiple"' . $described_by . '>';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
 					if ( $this->is_chosen( $k, $data ) ) {
@@ -145,30 +174,17 @@ class Pc_Google_Analytics_Admin_API {
 			break;
 
 			case 'color':
-				?><div class="color-picker" style="position:relative;">
-			        <input type="text" name="<?php esc_attr_e( $option_name ); ?>" class="color" value="<?php esc_attr_e( $data ); ?>" />
-			        <div style="position:absolute;background:#FFF;z-index:99;border-radius:100%;" class="colorpicker"></div>
-			    </div>
-			    <?php
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" class="color" value="' . esc_attr( $data ) . '"' . $described_by . ' />' . "\n";
 			break;
 
 		} 
 
-		switch( $field['type'] ) {
+		if ( $described_by ) {
+			$html .= '<p class="description" id="' . esc_attr( $description_id ) . '">' . wp_kses_post( $field['description'] ) . '</p>' . "\n";
+		}
 
-			case 'checkbox_multi':
-			case 'radio':
-			case 'select_multi':
-				$html .= '<br/><span class="description">' . wp_kses_post( $field['description'] ) . '</span>';
-			break;
-
-			default:
-				$html .= '<label for="' . esc_attr( $field['id'] ) . '">' . "\n";
-
-				$html .= '<span class="description">' . wp_kses_post( $field['description'] ) . '</span>' . "\n";
-
-				$html .= '</label>' . "\n";
-			break;
+		if ( $is_group ) {
+			$html .= '</fieldset>' . "\n";
 		}
 
 		if ( ! $echo ) {

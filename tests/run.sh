@@ -4,6 +4,7 @@
 # tests/phpunit, then tests the plugin over HTTP.
 #
 # Usage: tests/run.sh 7.2     (uses the newest 7.2.x release)
+#        tests/run.sh nightly (uses the current development version)
 #        tests/run.sh 7.2 --filter test_paths
 #                             (runs only the PHPUnit tests that match, and
 #                             skips the HTTP and browser tests)
@@ -81,19 +82,30 @@ while IFS= read -r file; do
 done < <(find "$plugin" -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*')
 
 # Set up the site.
-download https://api.wordpress.org/core/stable-check/1.0/ "$work/versions.json" || die 'WordPress version list download failed'
-version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr -d '"' | sort -V | tail -1)
-[ -n "$version" ] || die "no WordPress release found for $branch"
+if [ "$branch" = nightly ]; then
+	# GitHub's copy of the built development version. It changes daily, so
+	# WP_CACHE must not keep it.
+	version=nightly
+	cache=$work/cache
+	source=https://codeload.github.com/WordPress/WordPress/tar.gz/refs/heads/master
+	library=heads/trunk
+else
+	download https://api.wordpress.org/core/stable-check/1.0/ "$work/versions.json" || die 'WordPress version list download failed'
+	version=$(grep -oE "\"${branch//./\\.}(\.[0-9]+)?\"" "$work/versions.json" | tr -d '"' | sort -V | tail -1)
+	[ -n "$version" ] || die "no WordPress release found for $branch"
+	source=https://downloads.wordpress.org/release/wordpress-$version.tar.gz
+	# The test library's tags always have three numbers: 7.2 is 7.2.0.
+	library=tags/$version
+	[[ $version == *.*.* ]] || library=$library.0
+fi
 echo "WordPress $version, PHP $(php -r 'echo PHP_VERSION;')"
 
 mkdir "$site"
-archive=$(cached "https://downloads.wordpress.org/release/wordpress-$version.tar.gz" "wordpress-$version.tar.gz") && tar xzf "$archive" -C "$site" --strip-components=1 || die 'WordPress download failed'
+archive=$(cached "$source" "wordpress-$version.tar.gz") && tar xzf "$archive" -C "$site" --strip-components=1 || die 'WordPress download failed'
 
-# WordPress's test library. Its tags always have three numbers: 7.2 is 7.2.0.
-tag=$version
-[[ $tag == *.*.* ]] || tag=$tag.0
+# WordPress's test library.
 mkdir "$work/library"
-archive=$(cached "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/tags/$tag" "library-$tag.tar.gz") && tar xzf "$archive" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
+archive=$(cached "https://codeload.github.com/WordPress/wordpress-develop/tar.gz/refs/$library" "library-${library#*/}.tar.gz") && tar xzf "$archive" -C "$work/library" --strip-components=3 --wildcards '*/tests/phpunit/includes' '*/tests/phpunit/data' || die 'WordPress test library download failed'
 
 php -r '
 	mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
@@ -117,6 +129,7 @@ cp -r "$plugin"/*.php "$plugin/includes" "$plugin/assets" "$plugin/lang" "$site/
 # PHPUnit runs before log-diagnostics.php is in place: some of its tests cause
 # notices on purpose.
 ( cd "$plugin" && WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ${filter:+--fail-on-empty-test-suite --filter "$filter"} ) || bad 'PHPUnit'
+( cd "$plugin" && WP_MULTISITE=1 WP_TESTS_DIR=$work/library WP_CORE_DIR=$site vendor/bin/phpunit --do-not-cache-result ${filter:+--fail-on-empty-test-suite --filter "$filter"} ) || bad 'PHPUnit on multisite'
 
 if [ -n "$filter" ]; then
 	echo "$failures failed (HTTP and browser tests skipped)"
@@ -173,6 +186,10 @@ save 'pcga_google_analytics_id=G-ABC123&pcga_disable_tracking=on' >/dev/null
 hasnt 'tracking can be turned off' "$(curl -s "$url/")" googletagmanager
 save 'pcga_google_analytics_id=GT-ABC123' >/dev/null
 has 'GT- ID works' "$(curl -s "$url/")" 'id=GT-ABC123'
+hasnt 'no consent commands by default' "$(curl -s "$url/")" "'consent'"
+save 'pcga_google_analytics_id=G-ABC123&pcga_wait_for_consent=on' >/dev/null
+has 'consent denied when set to wait' "$(curl -s "$url/")" "gtag('consent', 'default'"
+has 'privacy policy text suggested' "$(as admin "$url/wp-admin/options-privacy.php?tab=policyguide")" 'names start with _ga'
 site_wp option update pcga_google_analytics_id UA-1-1 >/dev/null
 has 'warning for a stored UA- ID' "$(as admin "$url/wp-admin/index.php")" 'not tracking visits'
 hasnt 'no tag for a stored UA- ID' "$(curl -s "$url/")" googletagmanager
@@ -186,6 +203,7 @@ output=$(site_wp eval-file "$plugin/tests/stored-values.php" 2>&1) && ok 'odd st
 
 if [ -n "${BROWSER:-}" ]; then
 	site_wp option update pcga_google_analytics_id '' >/dev/null
+	site_wp option update pcga_wait_for_consent '' >/dev/null
 	cp "$plugin/tests/extra-fields.php" "$site/wp-content/mu-plugins/"
 	node "$plugin/tests/browser.js" "$url" || failures=$((failures + 1))
 fi
