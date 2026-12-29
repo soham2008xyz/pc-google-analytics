@@ -60,7 +60,6 @@ Don't add lines for new code. Fix the report, or if it is wrong, add a
 		     values are strings, so "==" needs a cast, not only "===". -->
 		<exclude name="Universal.Operators.StrictComparisons"/>
 		<exclude name="WordPress.PHP.YodaConditions"/>
-		<exclude name="WordPress.WP.EnqueuedResourceParameters.NotInFooter"/>
 
 		<!-- To do: #39 (colour fields translate their value). -->
 		<exclude name="WordPress.WP.I18n.MissingArgDomain"/>

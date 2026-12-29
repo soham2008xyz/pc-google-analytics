@@ -1,7 +1,8 @@
 <?php
 /**
  * Must-use plugin for the browser test: adds the field types that rely on the
- * settings page scripts, a multi-select with no saved value, and a second tab.
+ * settings page scripts, a second image field, a multi-select with no saved
+ * value, and a second tab.
  */
 
 add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
@@ -14,6 +15,13 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 			'options'     => array( 'a' => 'A' ),
 		);
 	}
+	// "_button" in the ID checks that settings.js cuts only the ending off.
+	$settings['standard']['fields'][] = array(
+		'id'          => 'test_button_image',
+		'label'       => 'second image',
+		'description' => '',
+		'type'        => 'image',
+	);
 	$settings['extra'] = array(
 		'title'       => 'Extra',
 		'description' => '',

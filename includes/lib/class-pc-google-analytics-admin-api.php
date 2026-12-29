@@ -19,6 +19,10 @@ class Pc_Google_Analytics_Admin_API {
 			$field = $data;
 		}
 
+		if ( empty( $field['id'] ) || empty( $field['type'] ) ) return $echo ? null : '';
+
+		$field = wp_parse_args( $field, array( 'description' => '', 'placeholder' => '', 'options' => array() ) );
+
 		// Check for prefix on option name
 		$option_name = '';
 		if ( isset( $data['prefix'] ) ) {
@@ -51,7 +55,7 @@ class Pc_Google_Analytics_Admin_API {
 			case 'text':
 			case 'url':
 			case 'email':
-				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
+				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="' . esc_attr( $data ) . '" />' . "\n";
 			break;
 
 			case 'password':
@@ -98,7 +102,7 @@ class Pc_Google_Analytics_Admin_API {
 			case 'radio':
 				foreach ( $field['options'] as $k => $v ) {
 					$checked = false;
-					if ( $k == $data ) {
+					if ( is_scalar( $data ) && (string) $k === (string) $data ) {
 						$checked = true;
 					}
 					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '"><input type="radio" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . wp_kses_post( $v ) . '</label> ';
@@ -109,7 +113,7 @@ class Pc_Google_Analytics_Admin_API {
 				$html .= '<select name="' . esc_attr( $option_name ) . '" id="' . esc_attr( $field['id'] ) . '">';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
-					if ( $k == $data ) {
+					if ( is_scalar( $data ) && (string) $k === (string) $data ) {
 						$selected = true;
 					}
 					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . esc_html( $v ) . '</option>';
@@ -134,7 +138,7 @@ class Pc_Google_Analytics_Admin_API {
 				if ( $data && is_numeric( $data ) ) {
 					$image_thumb = wp_get_attachment_thumb_url( (int) $data );
 				}
-				$html .= '<img id="' . esc_attr( $option_name ) . '_preview" class="image_preview" src="' . esc_url( $image_thumb ) . '" /><br/>' . "\n";
+				$html .= '<img id="' . esc_attr( $option_name ) . '_preview" class="image_preview" ' . ( $image_thumb ? 'src="' . esc_url( $image_thumb ) . '"' : 'style="display:none"' ) . ' /><br/>' . "\n";
 				$html .= '<input id="' . esc_attr( $option_name ) . '_button" type="button" data-uploader_title="' . esc_attr__( 'Upload an image' , 'pc-google-analytics' ) . '" data-uploader_button_text="' . esc_attr__( 'Use image' , 'pc-google-analytics' ) . '" class="image_upload_button button" value="'. esc_attr__( 'Upload new image' , 'pc-google-analytics' ) . '" />' . "\n";
 				$html .= '<input id="' . esc_attr( $option_name ) . '_delete" type="button" class="image_delete_button button" value="'. esc_attr__( 'Remove image' , 'pc-google-analytics' ) . '" />' . "\n";
 				$html .= '<input id="' . esc_attr( $option_name ) . '" class="image_data_field" type="hidden" name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $data ) . '"/><br/>' . "\n";
