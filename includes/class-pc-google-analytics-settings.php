@@ -140,13 +140,13 @@ class Pc_Google_Analytics_Settings {
 	public function settings_assets () {
 
 		// For colour fields added with the pc_google_analytics_settings_fields filter
-		wp_enqueue_style( 'farbtastic' );
-    	wp_enqueue_script( 'farbtastic' );
+		wp_enqueue_style( 'wp-color-picker' );
+    	wp_enqueue_script( 'wp-color-picker' );
 
     	// For image fields added with the same filter
     	wp_enqueue_media();
 
-    	wp_register_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', array( 'farbtastic', 'jquery' ), '1.0.0' );
+    	wp_register_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', array( 'wp-color-picker', 'jquery' ), '1.0.0' );
     	wp_enqueue_script( $this->parent->_token . '-settings-js' );
 	}
 

@@ -135,8 +135,17 @@ class Test_Admin_API extends WP_UnitTestCase {
 
 	public function test_color_field() {
 		$html = $this->html( 'color', '#ff0000' );
-		$this->assertStringContainsString( 'name="x_f" class="color" value="#ff0000"', $html );
-		$this->assertStringContainsString( 'class="colorpicker"', $html );
+		$this->assertStringContainsString( '<input id="f" type="text" name="x_f" class="color" value="#ff0000"', $html );
+	}
+
+	public function test_color_field_is_not_translated() {
+		$translate = function ( $translation, $text ) {
+			return in_array( $text, array( 'x_f', '#ff0000' ), true ) ? 'translated' : $translation;
+		};
+		add_filter( 'gettext', $translate, 10, 2 );
+		$html = $this->html( 'color', '#ff0000' );
+		remove_filter( 'gettext', $translate, 10 );
+		$this->assertStringNotContainsString( 'translated', $html );
 	}
 
 	public function test_default_is_used_only_when_nothing_is_saved() {
@@ -151,10 +160,15 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'name="plain" placeholder="" value="saved"', $html );
 	}
 
-	public function test_can_return_the_html() {
+	/** @dataProvider data_returned_types */
+	public function test_can_return_the_html( $type ) {
 		$this->expectOutputString( '' );
-		$html = $this->api->display_field( array( 'id' => 'f', 'type' => 'text', 'description' => '', 'placeholder' => '' ), false, false );
+		$html = $this->api->display_field( array( 'id' => 'f', 'type' => $type, 'description' => '', 'placeholder' => '' ), false, false );
 		$this->assertStringContainsString( '<input id="f"', $html );
+	}
+
+	public static function data_returned_types() {
+		return array( array( 'text' ), array( 'color' ) );
 	}
 
 	/** @dataProvider data_validation */

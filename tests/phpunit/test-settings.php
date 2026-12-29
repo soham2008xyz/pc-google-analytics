@@ -307,8 +307,8 @@ class Test_Settings extends WP_UnitTestCase {
 	public function test_loads_the_settings_page_scripts() {
 		$this->settings->settings_assets();
 		$this->assertTrue( wp_script_is( 'pc_google_analytics-settings-js' ) );
-		$this->assertTrue( wp_script_is( 'farbtastic' ) );
-		$this->assertTrue( wp_style_is( 'farbtastic' ) );
+		$this->assertTrue( wp_script_is( 'wp-color-picker' ) );
+		$this->assertTrue( wp_style_is( 'wp-color-picker' ) );
 		$this->assertTrue( wp_script_is( 'media-editor' ) );
 	}
 

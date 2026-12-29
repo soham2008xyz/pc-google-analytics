@@ -17,10 +17,29 @@ const { chromium } = require( 'playwright' );
 	await page.waitForURL( /wp-admin/ );
 	await page.goto( url + '/wp-admin/options-general.php?page=pc_google_analytics_settings' );
 
-	await page.click( '.color' );
-	await page.waitForSelector( '.colorpicker .farbtastic', { state: 'visible' } );
+	// By keyboard alone: open the picker, type a colour, move the handle, close it.
+	await page.focus( '.wp-color-result' );
+	await page.keyboard.press( 'Enter' );
+	await page.waitForSelector( '.iris-picker', { state: 'visible' } );
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.type( '#336699' );
+	assert.strictEqual( await page.inputValue( '#test_color' ), '#336699' );
+	// Iris reads typed text after a short delay, then colours the button.
+	await page.waitForFunction( () => getComputedStyle( document.querySelector( '.wp-color-result' ) ).backgroundColor === 'rgb(51, 102, 153)' );
+	await page.focus( '.iris-square-value' );
+	await page.keyboard.press( 'ArrowUp' );
+	const colour = await page.inputValue( '#test_color' );
+	assert.match( colour, /^#[0-9a-f]{6}$/ );
+	assert.notStrictEqual( colour, '#336699' );
+	await page.focus( '.wp-color-result' );
+	await page.keyboard.press( 'Enter' );
+	await page.waitForSelector( '.iris-picker', { state: 'hidden' } );
+
+	// By mouse: a click elsewhere closes it.
+	await page.click( '.wp-color-result' );
+	await page.waitForSelector( '.iris-picker', { state: 'visible' } );
 	await page.mouse.click( 700, 5 );
-	await page.waitForSelector( '.colorpicker', { state: 'hidden' } );
+	await page.waitForSelector( '.iris-picker', { state: 'hidden' } );
 	console.log( '  ok   colour picker' );
 
 	await page.click( '.image_upload_button' );
@@ -41,6 +60,7 @@ const { chromium } = require( 'playwright' );
 	await page.click( 'input[name=Submit]' );
 	await page.waitForURL( /settings-updated/ );
 	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
+	assert.strictEqual( await page.inputValue( '#test_color' ), colour );
 	console.log( '  ok   save settings' );
 
 	await page.click( '.nav-tab:text-is("Extra")' );
