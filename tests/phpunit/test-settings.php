@@ -160,6 +160,141 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( 'AB', get_option( 'pcga_own' ) );
 	}
 
+	private function add_field( $field ) {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) use ( $field ) {
+			$settings['standard']['fields'][] = $field + array( 'id' => 'added', 'label' => 'Added', 'description' => '', 'placeholder' => '' );
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+	}
+
+	/** @dataProvider data_built_in_values */
+	public function test_built_in_options_are_cleaned_when_saved( $option, $submitted, $saved ) {
+		add_role( 'shop_manager', 'Shop manager' );
+		update_option( $option, 'old' );
+		$this->settings->register_settings();
+		update_option( $option, $submitted );
+		remove_role( 'shop_manager' );
+		$this->assertSame( $saved, get_option( $option ) );
+	}
+
+	public static function data_built_in_values() {
+		return array(
+			'tracking off'       => array( 'pcga_disable_tracking', 'on', 'on' ),
+			'tracking unticked'  => array( 'pcga_disable_tracking', null, '' ),
+			'tracking odd text'  => array( 'pcga_disable_tracking', 'yes', '' ),
+			'tracking list'      => array( 'pcga_disable_tracking', array( 'on' ), '' ),
+			'roles'              => array( 'pcga_exclude_users', array( 'editor', 'author' ), array( 'editor', 'author' ) ),
+			'role from a plugin' => array( 'pcga_exclude_users', array( 'shop_manager' ), array( 'shop_manager' ) ),
+			'unknown roles'      => array( 'pcga_exclude_users', array( 'nobody', 'editor', array( 'x' ), 'editor' ), array( 'editor' ) ),
+			'roles as a string'  => array( 'pcga_exclude_users', 'editor', array() ),
+			'no roles'           => array( 'pcga_exclude_users', null, array() ),
+		);
+	}
+
+	/** The saved empty list must not turn back into the default. */
+	public function test_saving_no_roles_first_time_excludes_no_role() {
+		$this->settings->register_settings();
+		$this->assertSame( array( 'administrator' ), get_option( 'pcga_exclude_users' ) );
+
+		update_option( 'pcga_exclude_users', null );
+		unregister_setting( self::PAGE, 'pcga_exclude_users' );
+		$this->assertSame( array(), get_option( 'pcga_exclude_users' ) );
+	}
+
+	public function test_registers_types_and_defaults_of_built_in_options() {
+		$this->settings->register_settings();
+		$registered = get_registered_settings();
+		foreach ( array(
+			'pcga_google_analytics_id' => array( 'string', '' ),
+			'pcga_disable_tracking'    => array( 'string', '' ),
+			'pcga_exclude_users'       => array( 'array', array( 'administrator' ) ),
+		) as $option => $expected ) {
+			$this->assertSame( $expected, array( $registered[ $option ]['type'], $registered[ $option ]['default'] ), $option );
+		}
+	}
+
+	/** @dataProvider data_added_values */
+	public function test_added_fields_are_cleaned_by_type( $type, $submitted, $saved ) {
+		update_option( 'pcga_added', 'old' );
+		$this->add_field( array( 'type' => $type, 'options' => array( 'a' => 'A', 2 => 'Two' ) ) );
+		update_option( 'pcga_added', $submitted );
+		$this->assertSame( $saved, get_option( 'pcga_added' ) );
+	}
+
+	public static function data_added_values() {
+		$values = array(
+			'number'               => array( 'number', '-1.50', '-1.50' ),
+			'number with text'     => array( 'number', '5 apples', '' ),
+			'number list'          => array( 'number', array( '5' ), '' ),
+			'ticked checkbox'      => array( 'checkbox', 'on', 'on' ),
+			'odd checkbox'         => array( 'checkbox', 'yes', '' ),
+			'radio'                => array( 'radio', 'a', 'a' ),
+			'radio unknown'        => array( 'radio', 'b', '' ),
+			'radio not chosen'     => array( 'radio', null, '' ),
+			'select numeric key'   => array( 'select', '2', '2' ),
+			'select list'          => array( 'select', array( 'a' ), '' ),
+			'checkbox_multi'       => array( 'checkbox_multi', array( 'b', '2', array( 'a' ), 'a' ), array( '2', 'a' ) ),
+			'checkbox_multi empty' => array( 'checkbox_multi', null, array() ),
+			'select_multi'         => array( 'select_multi', array( 'a', 'b' ), array( 'a' ) ),
+			'select_multi string'  => array( 'select_multi', 'a', array() ),
+			'unknown type'         => array( 'own_type', array( 'x' => 'y' ), array( 'x' => 'y' ) ),
+		);
+		// Values that sanitize_text_field(), sanitize_email() and others would change.
+		foreach ( array(
+			'text'     => '<b>50%20off</b>  a < b',
+			'url'      => 'example.com/{id}?q=a%20b',
+			'email'    => 'a@example.org, b@example.org',
+			'password' => ' p<a>%20ss ',
+			'hidden'   => '{"a":"<i>"}',
+			'textarea' => "<p>One</p>\n\tTwo",
+			'color'    => 'rgba(0, 0, 0, .5)',
+		) as $type => $value ) {
+			$values[ $type ]           = array( $type, $value, $value );
+			$values[ "$type as list" ] = array( $type, array( $value ), '' );
+		}
+		return $values;
+	}
+
+	/** @dataProvider data_own_callbacks */
+	public function test_callback_of_a_field_wins( $callback, $saved ) {
+		$this->add_field( array( 'type' => 'checkbox', 'callback' => $callback ) );
+		update_option( 'pcga_added', 'ab' );
+		$this->assertSame( $saved, get_option( 'pcga_added' ) );
+	}
+
+	public static function data_own_callbacks() {
+		return array(
+			'function'     => array( 'strtoupper', 'AB' ),
+			'turned off'   => array( '', 'ab' ),
+			'not callable' => array( 'pcga_no_such_function', 'ab' ),
+		);
+	}
+
+	/**
+	 * WordPress doesn't store a value that equals the registered default, and
+	 * the default isn't registered on the front end.
+	 */
+	public function test_saving_the_default_of_an_added_field_stores_it() {
+		$this->add_field( array( 'type' => 'text', 'default' => 'blue' ) );
+		update_option( 'pcga_added', 'blue' );
+		unregister_setting( self::PAGE, 'pcga_added' );
+		$this->assertSame( 'blue', get_option( 'pcga_added' ) );
+	}
+
+	public function test_saving_a_built_in_default_changed_by_the_filter_stores_it() {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['standard']['fields'][2]['default'] = array( 'editor' );
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+		update_option( 'pcga_exclude_users', array( 'editor' ) );
+		unregister_setting( self::PAGE, 'pcga_exclude_users' );
+		$this->assertSame( array( 'editor' ), get_option( 'pcga_exclude_users' ) );
+	}
+
 	public function test_secret_fields_keep_the_saved_value_when_submitted_empty() {
 		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 			$settings['standard']['fields'][] = array( 'id' => 'secret', 'label' => 'Secret', 'description' => '', 'type' => 'text_secret', 'placeholder' => '' );
