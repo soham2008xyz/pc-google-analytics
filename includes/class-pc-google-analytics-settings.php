@@ -204,6 +204,13 @@ class Pc_Google_Analytics_Settings {
 
 		$settings = apply_filters( $this->parent->_token . '_settings_fields', $settings );
 
+		// Added sections may leave out keys
+		if ( is_array( $settings ) ) {
+			foreach ( $settings as $section => $data ) {
+				$settings[ $section ] = wp_parse_args( $data, array( 'title' => '', 'description' => '', 'fields' => array() ) );
+			}
+		}
+
 		return $settings;
 	}
 
@@ -243,6 +250,10 @@ class Pc_Google_Analytics_Settings {
 
 				foreach ( $data['fields'] as $field ) {
 
+					if ( empty( $field['id'] ) || empty( $field['type'] ) ) continue;
+
+					$field = wp_parse_args( $field, array( 'label' => '' ) );
+
 					// Validation callback for field
 					$validation = '';
 					if ( isset( $field['callback'] ) ) {
@@ -257,7 +268,7 @@ class Pc_Google_Analytics_Settings {
 
 					// Tie the label to the input. Groups get a legend, and hidden inputs cannot have a label.
 					$args = array( 'field' => $field, 'prefix' => $this->base );
-					if ( isset( $field['type'] ) && 'hidden' !== $field['type'] && ! in_array( $field['type'], Pc_Google_Analytics_Admin_API::GROUP_TYPES, true ) ) {
+					if ( 'hidden' !== $field['type'] && ! in_array( $field['type'], Pc_Google_Analytics_Admin_API::GROUP_TYPES, true ) ) {
 						$args['label_for'] = $field['id'];
 					}
 
