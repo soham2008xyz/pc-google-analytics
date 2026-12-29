@@ -1,6 +1,6 @@
 <?php
 /**
- * Pc_Google_Analytics_Admin_API: field HTML, validation and meta boxes.
+ * Pc_Google_Analytics_Admin_API: field HTML.
  */
 class Test_Admin_API extends WP_UnitTestCase {
 
@@ -49,8 +49,8 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public static function data_input_types() {
 		return array(
 			array( 'text', 'text' ),
-			array( 'url', 'text' ),
-			array( 'email', 'text' ),
+			array( 'url', 'url' ),
+			array( 'email', 'email' ),
 			array( 'password', 'password' ),
 			array( 'number', 'number' ),
 			array( 'hidden', 'hidden' ),
@@ -116,6 +116,37 @@ class Test_Admin_API extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * PHP 7.4 and PHP 8 differ on 0 == '', and both treat '1' and '01' as equal.
+	 *
+	 * @dataProvider data_single_choice_types
+	 */
+	public function test_single_choice_compares_keys_as_text( $type ) {
+		$options = array( 'options' => array( 0 => 'Zero', 1 => 'One', '01' => 'Padded' ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, null, $options ) ) );
+		$this->assertSame( array( '0' ), $this->chosen( $this->html( $type, '0', $options ) ) );
+		$this->assertSame( array( '1' ), $this->chosen( $this->html( $type, 1, $options ) ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, array( '1' ), $options ) ) );
+	}
+
+	public static function data_single_choice_types() {
+		return array( array( 'radio' ), array( 'select' ) );
+	}
+
+	/** @dataProvider data_incomplete_fields */
+	public function test_field_without_an_id_or_type_prints_nothing( $field ) {
+		$this->assertSame( '', get_echo( array( $this->api, 'display_field' ), array( array( 'prefix' => 'x_', 'field' => $field ) ) ) );
+		$this->assertSame( '', $this->api->display_field( $field, false, false ) );
+	}
+
+	public static function data_incomplete_fields() {
+		return array(
+			'no id'   => array( array( 'type' => 'text' ) ),
+			'no type' => array( array( 'id' => 'f' ) ),
+			'nothing' => array( array() ),
+		);
+	}
+
 	public function test_image_field() {
 		$id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$html = $this->html( 'image', $id );
@@ -157,82 +188,22 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( '<input id="f"', $html );
 	}
 
-	/** @dataProvider data_validation */
-	public function test_validate_field( $type, $value, $expected ) {
-		$this->assertSame( $expected, $this->api->validate_field( $value, $type ) );
-	}
-
-	public static function data_validation() {
-		return array(
-			array( 'text', 'a "b" <c>', 'a &quot;b&quot; &lt;c&gt;' ),
-			array( 'url', 'https://example.org/', 'https://example.org/' ),
-			array( 'url', 'javascript:alert(1)', '' ),
-			array( 'email', 'a@example.org', 'a@example.org' ),
-			array( 'email', 'nope', false ),
-			array( 'checkbox', 'on', 'on' ),
-		);
-	}
-
-	private function add_post_fields() {
+	/** Other plugins built from the same template use this filter for their own fields. */
+	public function test_saving_a_post_leaves_other_plugins_fields_alone() {
+		$post_id = self::factory()->post->create();
+		update_post_meta( $post_id, 'missing', 'old' );
+		update_post_meta( $post_id, 'sent', 'old' );
 		add_filter( 'post_custom_fields', function () {
 			return array(
-				array( 'id' => 'site', 'type' => 'url', 'label' => 'Site', 'description' => '', 'placeholder' => '', 'metabox' => 'box' ),
-				array( 'id' => 'other', 'type' => 'text', 'label' => 'Other', 'description' => '', 'placeholder' => '', 'metabox' => array( 'elsewhere' ) ),
-				array( 'id' => 'loose', 'type' => 'text', 'label' => 'Loose', 'description' => '', 'placeholder' => '' ),
+				array( 'id' => 'missing', 'type' => 'text' ),
+				array( 'id' => 'sent', 'type' => 'text' ),
 			);
 		} );
-	}
-
-	public function test_meta_box_is_added_to_each_post_type() {
-		global $wp_meta_boxes;
-		$old = $wp_meta_boxes;
-		$this->api->add_meta_box( 'box', 'Box', array( 'post', 'page' ), 'side', 'low' );
-		$this->api->add_meta_box( 'single', 'Single', 'post' );
-		$boxes         = $wp_meta_boxes;
-		$wp_meta_boxes = $old;
-
-		$this->assertSame( array( $this->api, 'meta_box_content' ), $boxes['post']['side']['low']['box']['callback'] );
-		$this->assertArrayHasKey( 'box', $boxes['page']['side']['low'] );
-		$this->assertArrayHasKey( 'single', $boxes['post']['advanced']['default'] );
-	}
-
-	public function test_meta_box_shows_only_its_own_fields() {
-		$this->add_post_fields();
-		$post = self::factory()->post->create_and_get();
-		update_post_meta( $post->ID, 'site', 'https://example.org/' );
-		$html = get_echo( array( $this->api, 'meta_box_content' ), array( $post, array( 'id' => 'box' ) ) );
-
-		$this->assertStringContainsString( '<label for="site">Site</label>', $html );
-		$this->assertStringContainsString( 'value="https://example.org/"', $html );
-		$this->assertStringNotContainsString( 'Other', $html );
-		$this->assertStringNotContainsString( 'Loose', $html );
-	}
-
-	public function test_meta_box_is_empty_without_fields() {
-		$post = self::factory()->post->create_and_get();
-		$this->assertSame( '', get_echo( array( $this->api, 'meta_box_content' ), array( $post, array( 'id' => 'box' ) ) ) );
-		$this->assertSame( '', get_echo( array( $this->api, 'display_meta_box_field' ), array( array(), $post ) ) );
-	}
-
-	public function test_saving_a_post_saves_cleaned_fields_and_clears_missing_ones() {
-		$post_id = self::factory()->post->create();
-		update_post_meta( $post_id, 'other', 'old' );
-		$this->add_post_fields();
-		$_REQUEST = array( 'site' => 'javascript:alert(1)', 'loose' => '<b>' );
+		$_REQUEST = array( 'sent' => '<b>' );
 
 		wp_update_post( array( 'ID' => $post_id, 'post_title' => 'New' ) );
 
-		$this->assertSame( '', get_post_meta( $post_id, 'site', true ) );
-		$this->assertSame( '&lt;b&gt;', get_post_meta( $post_id, 'loose', true ) );
-		$this->assertSame( '', get_post_meta( $post_id, 'other', true ) );
-	}
-
-	public function test_saving_a_post_leaves_meta_alone_without_fields() {
-		$post_id = self::factory()->post->create();
-		update_post_meta( $post_id, 'site', 'kept' );
-		$_REQUEST = array( 'site' => 'changed' );
-		$this->api->save_meta_boxes( $post_id );
-		$this->api->save_meta_boxes( 0 );
-		$this->assertSame( 'kept', get_post_meta( $post_id, 'site', true ) );
+		$this->assertSame( 'old', get_post_meta( $post_id, 'missing', true ) );
+		$this->assertSame( 'old', get_post_meta( $post_id, 'sent', true ) );
 	}
 }

@@ -83,7 +83,33 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 } );
 ```
 
-[`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
+Each field needs an `id` and a `type`; the plugin skips fields without them. The other keys are optional:
+
+| Key | What it does |
+| --- | --- |
+| `label` | Name shown beside the field |
+| `description` | Help text shown with the field |
+| `default` | Value shown until the option is first saved |
+| `callback` | Function that cleans the value before WordPress saves it |
+| `placeholder` | Hint shown in an empty text field |
+| `options` | Choices, as `value => label` |
+| `min`, `max` | Limits for a number |
+
+| Type | What it shows | Extra keys it uses |
+| --- | --- | --- |
+| `text`, `url`, `email`, `password`, `hidden` | Input of that type | `placeholder` |
+| `number` | Number input | `placeholder`, `min`, `max` |
+| `text_secret` | Text input that never shows the saved value | `placeholder` |
+| `textarea` | Larger text box | `placeholder` |
+| `checkbox` | One checkbox, saved as `on` when ticked | |
+| `checkbox_multi` | Checkboxes, saved as a list | `options` |
+| `radio` | Radio buttons | `options` |
+| `select` | Drop-down list | `options` |
+| `select_multi` | List with several choices, saved as a list | `options` |
+| `image` | Media library picker, saved as an attachment ID | |
+| `color` | Colour picker | |
+
+To add a tab, add a section to `$settings` under its own key. A section takes a `title` (the tab's name), a `description` and a list of `fields`, all optional.
 
 `callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. `text_secret` fields and types the plugin doesn't know get no checks.
 
@@ -122,6 +148,23 @@ tests/run.sh 7.2
 ```
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
+
+After you add or change a translatable string, rebuild the template, `lang/pc-google-analytics.pot`. This needs [WP-CLI](https://wp-cli.org/):
+
+```sh
+tests/check-template.sh --update
+```
+
+Without `--update`, the script only checks that the template lists the same strings as the code. GitHub Actions runs this check.
+
+### Add a translation
+
+1. Copy `lang/pc-google-analytics.pot` to `lang/pc-google-analytics-<locale>.po`, such as `pc-google-analytics-fr_FR.po`.
+2. Translate it, with [Poedit](https://poedit.net/) for example.
+3. Run `wp i18n make-mo lang` to build the `.mo` file, which WordPress reads.
+4. Open a pull request with both files.
+
+To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
 For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the zip from `npm run zip`, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
 
