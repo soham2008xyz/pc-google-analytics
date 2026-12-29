@@ -20,6 +20,7 @@ There is no linter; `tests/run.sh` runs `php -l` on every PHP file.
 
 - `WP_CACHE=<folder>` keeps the WordPress downloads for later runs.
 - `BROWSER=1` adds the Playwright tests (first run `npm ci --prefix tests` and `tests/node_modules/.bin/playwright install chromium`).
+- `KEEP=1` keeps the work folder and the database, which are deleted at the end otherwise.
 - To run several at once, give each its own `DB_NAME` and `PORT`.
 
 ### Run a single test

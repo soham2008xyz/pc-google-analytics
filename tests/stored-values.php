@@ -50,6 +50,17 @@ foreach ( $types as $type ) {
 	}
 }
 
+foreach ( $types as $type ) {
+	$check( "$type field with only an id and type", function () use ( $api, $type ) {
+		$api->display_field( array( 'prefix' => 'test_', 'field' => array( 'id' => 'field', 'type' => $type ) ) );
+	} );
+}
+foreach ( array( array( 'type' => 'text' ), array( 'id' => 'field' ) ) as $field ) {
+	$check( 'field with only ' . wp_json_encode( $field ), function () use ( $api, $field ) {
+		$api->display_field( array( 'prefix' => 'test_', 'field' => $field ) );
+	} );
+}
+
 wp_set_current_user( 1 );
 update_option( 'pcga_google_analytics_id', 'G-ABC123' );
 foreach ( array( '', 'editor', array( 'editor' ) ) as $value ) {
