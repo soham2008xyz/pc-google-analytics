@@ -1,25 +1,23 @@
-=== Google Analytics === 
+=== PC Google Analytics ===
 Contributors: renderbit, praveenchauhan1984
-Tags: analyticator, analytics, analytics dashboard, anlytics, api, Audience Overview, autotrack, better google analytics, charts, counter, dashboard, demographics, Easy Analytics, ga, GA code, gogle, google, google analytic, google analytics, google analytics autotrack, google analytics dashboard, Google analytics for wordpress, Google Analytics Manager, google analytics plugin, Google Analytics tracking code, google analytics widget, head, hit, hit counter, hits website, install analytics, interests, javascript, keywords, marketing, pageview counter, pageviews, reports, Simple analytics, stats, stats counter, statscounter, statistic, track, tracker, tracking, tracking code, universal tracking, Visit, visitor tracker, Web Statistics, web stats, website visitors, wordpress analytics, WSAnalytics
+Tags: google analytics, analytics, ga4, gtag, tracking
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.3
-License: GPLv2 or later
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
-
-Google analytics for WordPress plugin adds the google tracking code on your website.
+Adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
 == Description ==
 
-The Google Analytics plugin easily adds and enables Google Analytics tracking code on your website. 
+PC Google Analytics adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
-
-
-Features of the plugins
-
-*   Enables Google Analytics for your site.
+* Takes Google Analytics 4 IDs (`G-`) and Google tag IDs (`GT-`)
+* Skips logged-in users by role, and leaves out administrators by default
+* Turns tracking off with one checkbox, and keeps your ID
+* Warns you if the saved ID is an old `UA-` one, which Google has shut down
 
 This is a fork. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin and has since abandoned it. [Renderbit Technologies](https://www.renderbit.com) now maintains this version and keeps it up to date.
 
@@ -61,5 +59,33 @@ Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-g
 
 == Screenshots ==
 
-1. An example of the admin dashboard displaying how to add Google Analytics tracking code.
+1. The settings page, with the Google Analytics ID, the Disable Tracking checkbox and the roles to leave out of tracking.
+
+== Changelog ==
+
+= 1.3.3 =
+
+* Security - Image fields added with the pc_google_analytics_settings_fields filter now escape their saved value (GHSA-6vc8-xp3p-vc8m)
+* Change - Image fields now save an attachment ID only, unless the field sets its own callback
+
+= 1.3.2 =
+
+* Fix - The Google tag now loads from Google's gtag/js address and sends the config command, which records page views. If your site also sends page views another way, such as through Tag Manager, check that it doesn't count them twice
+
+= 1.3.1 =
+
+* Change - The Plugins page now names Renderbit Technologies as the author and links to GitHub
+* Fix - Users with several roles are no longer tracked when any one of their roles is excluded
+* Fix - Administrators are no longer tracked before the settings are first saved, as the settings page shows
+* Fix - Saved text is now escaped in textarea fields
+* Tweak - Removed empty scripts and styles that loaded on every page
+
+= 1.3 =
+
+* Change - Now needs WordPress 5.9 and PHP 7.4 or later
+* Fix - Fixed a PHP 8 fatal error on the settings page when a multi-select field has no saved value
+* Fix - Fixed a PHP 8 fatal error for logged-in users when the excluded roles option is not a list
+* Fix - Plugin files now always load from the plugin's own folder
+
+For older versions, see [changelog.txt](https://github.com/soham2008xyz/pc-google-analytics/blob/master/changelog.txt).
 

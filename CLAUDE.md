@@ -55,6 +55,6 @@ Things that are easy to miss:
 
 ## Releases
 
-Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, with `pc-google-analytics-<version>.zip` attached.
+Set the same version in `pc-google-analytics.php` (header and `instance()` call), `readme.txt` (`Stable tag`) and `composer.json`, and add it to `changelog.txt` and the changelog in `readme.txt`. Then publish a GitHub release tagged with the version, with `pc-google-analytics-<version>.zip` attached.
 
 Put changes that users will see in both `README.md` and `readme.txt`.
