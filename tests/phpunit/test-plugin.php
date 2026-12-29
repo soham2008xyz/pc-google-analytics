@@ -32,7 +32,34 @@ class Test_Plugin extends WP_UnitTestCase {
 
 	public function test_loads_translations_on_init() {
 		$this->assertSame( 0, has_action( 'init', array( $this->plugin, 'load_plugin_textdomain' ) ) );
-		$this->assertSame( 0, has_action( 'init', array( $this->plugin, 'load_localisation' ) ) );
+	}
+
+	public function test_bundled_translation_reaches_the_settings_fields() {
+		$file = WP_PLUGIN_DIR . '/pc-google-analytics/lang/pc-google-analytics-xx_XX.mo';
+		$mo   = new MO();
+		$mo->set_header( 'Project-Id-Version', 'Test' );
+		$mo->add_entry( new Translation_Entry( array(
+			'singular'     => 'Disable Tracking',
+			'translations' => array( 'Translated' ),
+		) ) );
+		$mo->export_to_file( $file );
+		$locale = function () {
+			return 'xx_XX';
+		};
+		add_filter( 'locale', $locale );
+		unload_textdomain( 'pc-google-analytics', true );
+
+		$this->plugin->load_plugin_textdomain();
+		$this->plugin->settings->init_settings();
+		$label = $this->plugin->settings->settings['standard']['fields'][1]['label'];
+
+		// Put everything back before the assertion, which can stop the test.
+		unlink( $file );
+		remove_filter( 'locale', $locale );
+		unload_textdomain( 'pc-google-analytics', true );
+		$this->plugin->settings->init_settings();
+
+		$this->assertSame( 'Translated', $label );
 	}
 
 	public function test_translation_file_name_uses_the_locale() {
