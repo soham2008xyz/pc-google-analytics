@@ -59,7 +59,7 @@ To find your ID in Google Analytics, go to **Admin > Data streams** and click yo
 
 While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
 
-Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+Version 1.3.3 and earlier don't have this check, so install the latest version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
 
 ## Settings
 
