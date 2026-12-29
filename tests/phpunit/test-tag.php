@@ -34,9 +34,10 @@ class Test_Tag extends WP_UnitTestCase {
 		update_option( 'pcga_google_analytics_id', $id );
 		$html = get_echo( 'pc_google_analytics_front' );
 
-		$this->assertStringContainsString( '<script async src="https://www.googletagmanager.com/gtm.js?id=' . $id . '"></script>', $html );
+		$this->assertStringContainsString( '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $id . '"></script>', $html );
 		$this->assertStringContainsString( 'window.dataLayer = window.dataLayer || [];', $html );
 		$this->assertStringContainsString( "gtag('js', new Date());", $html );
+		$this->assertStringContainsString( "gtag('config', '" . $id . "');", $html );
 		$this->assertSame( substr_count( $html, '<script' ), substr_count( $html, '</script>' ) );
 	}
 

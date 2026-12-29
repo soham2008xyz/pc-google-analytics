@@ -138,7 +138,7 @@ page=$(save 'pcga_google_analytics_id=+g-abc123+')
 has 'settings saved' "$page" 'ettings saved'
 has 'ID is cleaned up' "$page" 'value="G-ABC123"'
 page=$(curl -s "$url/")
-has 'tag shown to visitors' "$page" 'gtm.js?id=G-ABC123'
+has 'tag shown to visitors' "$page" 'gtag/js?id=G-ABC123'
 has 'front page is complete' "$page" '</html>'
 page=$(save 'pcga_google_analytics_id=UA-1-1')
 has 'UA- ID refused' "$page" 'not saved'

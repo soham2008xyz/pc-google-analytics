@@ -1,5 +1,8 @@
 *** PC Google Analytics Changelog ***
 
+2026.12.29 - version 1.3.2
+ * Fix - The Google tag now loads from Google's gtag/js address and sends the config command, which records page views. If your site also sends page views another way, such as through Tag Manager, check that it doesn't count them twice
+
 2026.12.29 - version 1.3.1
  * Change - The Plugins page now names Renderbit Technologies as the author and links to GitHub
  * Fix - Users with several roles are no longer tracked when any one of their roles is excluded
