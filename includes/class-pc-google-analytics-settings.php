@@ -133,7 +133,7 @@ class Pc_Google_Analytics_Settings {
 	 */
 	public function suggest_privacy_policy () {
 		$text  = '<p>' . esc_html__( 'This site uses Google Analytics to measure how visitors use it. Google receives data such as the pages you visit, your browser and device, and your approximate location.', 'pc-google-analytics' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years.', 'pc-google-analytics' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years after your latest visit.', 'pc-google-analytics' ) . '</p>';
 		$text .= '<p>' . esc_html__( 'See how Google uses this data: https://policies.google.com/technologies/partner-sites', 'pc-google-analytics' ) . '</p>';
 
 		wp_add_privacy_policy_content( __( 'Google Analytics', 'pc-google-analytics' ), $text );

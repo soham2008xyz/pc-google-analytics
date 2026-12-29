@@ -70,7 +70,7 @@ msgid "This site uses Google Analytics to measure how visitors use it. Google re
 msgstr ""
 
 #: includes/class-pc-google-analytics-settings.php
-msgid "Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years."
+msgid "Google Analytics stores cookies whose names start with _ga in your browser. They tell one visitor from another and last up to two years after your latest visit."
 msgstr ""
 
 #: includes/class-pc-google-analytics-settings.php
