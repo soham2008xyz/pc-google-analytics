@@ -43,7 +43,7 @@ class Test_Admin_API extends WP_UnitTestCase {
 	public function test_input_fields( $type, $html_type ) {
 		$html = $this->html( $type, 'saved' );
 		$this->assertStringContainsString( '<input id="f" type="' . $html_type . '" name="x_f" placeholder="Hint" value="saved"', $html );
-		$this->assertStringContainsString( '<span class="description">About it</span>', $html );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
 	}
 
 	public static function data_input_types() {
@@ -91,6 +91,14 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Saved. Leave empty to keep it.', $this->html( 'text_secret', '0' ) );
 		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', '' ) );
 		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', null, array( 'default' => 'fallback' ) ) );
+	}
+
+	public function test_secret_text_hint_is_linked_to_the_input() {
+		$html = $this->html( 'text_secret', 'hunter2' );
+		$this->assertStringContainsString( ' aria-describedby="f-saved f-description" />', $html );
+		$this->assertStringContainsString( '<em id="f-saved">', $html );
+		$this->assertStringContainsString( ' aria-describedby="f-saved" />', $this->html( 'text_secret', 'hunter2', array( 'description' => '' ) ) );
+		$this->assertStringNotContainsString( 'f-saved', $this->html( 'text_secret' ) );
 	}
 
 	/** Its own callback decides what an empty value does. */
@@ -166,12 +174,24 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$html = $this->html( 'image', $id );
 		$this->assertStringContainsString( 'src="' . wp_get_attachment_thumb_url( $id ) . '"', $html );
+		$this->assertStringNotContainsString( 'display:none', $html );
 		$this->assertStringContainsString( 'class="image_data_field" type="hidden" name="x_f" value="' . $id . '"', $html );
 		// assets/js/settings.js finds the field from these IDs.
 		foreach ( array( 'x_f', 'x_f_preview', 'x_f_button', 'x_f_delete' ) as $element ) {
 			$this->assertStringContainsString( 'id="' . $element . '"', $html );
 		}
 		$this->remove_added_uploads();
+	}
+
+	/** @dataProvider data_missing_images */
+	public function test_image_field_hides_the_preview_without_an_image( $saved ) {
+		$html = $this->html( 'image', $saved );
+		$this->assertStringContainsString( 'class="image_preview" style="display:none"', $html );
+		$this->assertStringNotContainsString( 'src=', $html );
+	}
+
+	public static function data_missing_images() {
+		return array( array( null ), array( '' ), array( 999999 ) );
 	}
 
 	public function test_image_field_escapes_its_name() {
@@ -183,6 +203,41 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$html = $this->html( 'color', '#ff0000' );
 		$this->assertStringContainsString( 'name="x_f" class="color" value="#ff0000"', $html );
 		$this->assertStringContainsString( 'class="colorpicker"', $html );
+	}
+
+	/** @dataProvider data_single_types */
+	public function test_description_is_linked_to_a_single_input( $type ) {
+		$this->assertMatchesRegularExpression( '/<(?:input|select|textarea)\b(?=[^>]* id="f")(?=[^>]* aria-describedby="f-description")/', $this->html( $type ) );
+	}
+
+	public static function data_single_types() {
+		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'text_secret' ), array( 'textarea' ), array( 'checkbox' ), array( 'select' ), array( 'select_multi' ), array( 'color' ) );
+	}
+
+	/** @dataProvider data_group_types */
+	public function test_groups_have_a_fieldset_and_legend( $type ) {
+		$html = $this->html( $type, null, array( 'label' => 'Fruit' ) );
+		$this->assertStringContainsString( '<fieldset aria-describedby="f-description"><legend class="screen-reader-text"><span>Fruit</span></legend>', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-describedby' ) );
+		$this->assertStringContainsString( '<p class="description" id="f-description">About it</p>', $html );
+		$this->assertStringEndsWith( '</fieldset>', trim( $html ) );
+	}
+
+	public static function data_group_types() {
+		return array( array( 'checkbox_multi' ), array( 'radio' ), array( 'image' ) );
+	}
+
+	public function test_no_description_leaves_no_empty_element_or_broken_link() {
+		foreach ( array( 'text', 'checkbox_multi' ) as $type ) {
+			$this->assertStringNotContainsString( 'description', $this->html( $type, null, array( 'description' => '', 'label' => 'Fruit' ) ) );
+		}
+	}
+
+	public function test_label_and_description_keep_links_but_not_scripts() {
+		$text = '<a href="https://example.org/">Help</a><script>alert(1)</script>';
+		$html = $this->html( 'radio', null, array( 'label' => $text, 'description' => $text ) );
+		$this->assertSame( 2, substr_count( $html, '<a href="https://example.org/">Help</a>' ) );
+		$this->assertStringNotContainsString( '<script>', $html );
 	}
 
 	public function test_default_is_used_only_when_nothing_is_saved() {

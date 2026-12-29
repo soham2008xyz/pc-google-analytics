@@ -54,6 +54,12 @@ Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless you
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
+### Updates
+
+While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
+
+Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+
 ## Settings
 
 | Setting | Option name | What it does |
@@ -118,10 +124,10 @@ A `text_secret` field never shows its saved value. Saving it empty keeps the val
 | Path | Contents |
 | --- | --- |
 | `pc-google-analytics.php` | Plugin header, start-up and the tag itself |
-| `includes/` | Main class, settings page and form fields |
+| `includes/` | Main class, settings page, form fields and update check |
 | `assets/js/` | Settings page script |
 | `lang/` | Translation template |
-| `bin/` | Script that builds the plugin zip |
+| `bin/` | Scripts that check a release and build the plugin zip |
 | `tests/` | PHPUnit, HTTP and browser tests |
 
 After you edit `assets/js/settings.js`, build the minified copy:
@@ -166,7 +172,7 @@ Without `--update`, the script only checks that the template lists the same stri
 
 To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt`. Then publish a GitHub release tagged with the version, and attach the zip from `npm run zip`, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 
