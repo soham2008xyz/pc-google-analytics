@@ -146,6 +146,8 @@ hasnt 'no tag without an ID' "$(curl -s "$url/")" googletagmanager
 page=$(as admin "$settings")
 has 'settings page shows fields' "$page" 'Exclude Users From Tracking'
 has 'settings page is complete' "$page" '</html>'
+has 'unknown tab opens the first one' "$(as admin "$settings&tab=bogus")" 'name="pcga_google_analytics_id"'
+has 'list as the tab opens the first one' "$(as admin "$settings&tab%5B%5D=x")" 'name="pcga_google_analytics_id"'
 page=$(save 'pcga_google_analytics_id=+g-abc123+')
 has 'settings saved' "$page" 'ettings saved'
 has 'ID is cleaned up' "$page" 'value="G-ABC123"'

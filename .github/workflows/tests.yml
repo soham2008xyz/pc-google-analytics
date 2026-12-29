@@ -6,7 +6,6 @@ on:
   push:
     paths-ignore: &untested
       - '**.md'
-      - '**.pot'
       - '*.png'
       - LICENSE
       - changelog.txt
@@ -28,6 +27,12 @@ on:
 
 permissions:
   contents: read
+
+# To update WP-CLI, change the version and the checksum, which each release
+# lists in its .phar.sha512 file.
+env:
+  WP_CLI_VERSION: 3.0.1
+  WP_CLI_SHA512: 1483f4d6e463633adf961044b8dee3d231e74a5b44351cc37705ae42d48314262bd8f026218347211fab8b515d270f678d9665b97359de90c050403c70b6b66d
 
 # A new push to a branch stops the run for its previous push, except on master.
 concurrency:
@@ -104,17 +109,12 @@ jobs:
           coverage: none
 
       # setup-php does not retry this download, and carries on when it fails.
-      # To update, change the version and the checksum, which each WP-CLI
-      # release lists in its .phar.sha512 file.
       - name: Install WP-CLI
         run: |
-          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v$VERSION/wp-cli-$VERSION.phar"
-          echo "$SHA512  $RUNNER_TEMP/wp" | sha512sum --check --strict
+          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
+          echo "$WP_CLI_SHA512  $RUNNER_TEMP/wp" | sha512sum --check --strict
           sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
           wp --version
-        env:
-          VERSION: 3.0.1
-          SHA512: 1483f4d6e463633adf961044b8dee3d231e74a5b44351cc37705ae42d48314262bd8f026218347211fab8b515d270f678d9665b97359de90c050403c70b6b66d
 
       # Holds downloads only. composer.lock sets the versions.
       - name: Cache Composer downloads
@@ -214,11 +214,31 @@ jobs:
 
       - run: php tests/check-versions.php
 
+  # Fails when the plugin's strings change but lang/pc-google-analytics.pot does
+  # not. Compares only the strings, not dates or the plugin version.
+  template:
+    name: Translation template is up to date
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
+          echo "$WP_CLI_SHA512  $RUNNER_TEMP/wp" | sha512sum --check --strict
+          sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
+
+      - run: tests/check-template.sh
+
   # Opens an issue when the weekly run fails, or comments on the one still open.
   report:
     name: Report a failed weekly run
-    needs: [passed, versions]
-    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.passed.result != 'success' || needs.versions.result != 'success') }}
+    needs: [passed, versions, template]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.passed.result != 'success' || needs.versions.result != 'success' || needs.template.result != 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -228,7 +248,8 @@ jobs:
           body="The weekly test run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
           - Tests: $TESTS
-          - Version list is up to date: $VERSIONS"
+          - Version list is up to date: $VERSIONS
+          - Translation template is up to date: $TEMPLATE"
           number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/issues" -f state=open -f creator='github-actions[bot]' -f per_page=100 \
             --jq 'map(select(.title == env.TITLE)) | first | .number // empty')
           if [ -n "$number" ]; then
@@ -241,3 +262,4 @@ jobs:
           TITLE: Weekly test run failed
           TESTS: ${{ needs.passed.result }}
           VERSIONS: ${{ needs.versions.result }}
+          TEMPLATE: ${{ needs.template.result }}
