@@ -24,10 +24,10 @@ class Test_Plugin extends WP_UnitTestCase {
 		$this->assertSame( plugins_url( '/assets/', $this->plugin->file ), $this->plugin->assets_url );
 	}
 
-	public function test_activation_saves_the_version() {
+	public function test_activation_saves_no_version() {
 		delete_option( 'pc_google_analytics_version' );
 		do_action( 'activate_pc-google-analytics/pc-google-analytics.php' );
-		$this->assertSame( $this->plugin->_version, get_option( 'pc_google_analytics_version' ) );
+		$this->assertFalse( get_option( 'pc_google_analytics_version' ) );
 	}
 
 	public function test_loads_translations_on_init() {
@@ -96,6 +96,26 @@ class Test_Plugin extends WP_UnitTestCase {
 		$this->assertSame( $header, $readme );
 		$this->assertSame( $header['version'], $this->plugin->_version );
 		$this->assertSame( '>=' . $header['php'], $composer['require']['php'] );
+	}
+
+	public function test_name_and_license_agree_in_every_file() {
+		$root    = dirname( __DIR__, 2 );
+		$headers = array( 'name' => 'Plugin Name', 'license' => 'License' );
+		$plugin  = get_file_data( $root . '/pc-google-analytics.php', $headers );
+		$readme  = file_get_contents( $root . '/readme.txt' );
+
+		$this->assertSame( array( 'name' => 'PC Google Analytics', 'license' => 'GPL-2.0-or-later' ), $plugin );
+		$this->assertStringStartsWith( "=== {$plugin['name']} ===\n", $readme );
+		$this->assertStringStartsWith( "# {$plugin['name']}\n", file_get_contents( $root . '/README.md' ) );
+		$this->assertStringContainsString( "\nLicense: {$plugin['license']}\nLicense URI: ", $readme );
+	}
+
+	public function test_changelogs_list_the_current_version() {
+		$root    = dirname( __DIR__, 2 );
+		$version = $this->plugin->_version;
+
+		$this->assertStringContainsString( " - version $version\n", file_get_contents( $root . '/changelog.txt' ) );
+		$this->assertStringContainsString( "\n= $version =\n", file_get_contents( $root . '/readme.txt' ) );
 	}
 
 	public function test_cloning_is_refused() {

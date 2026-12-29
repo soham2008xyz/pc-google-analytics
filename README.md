@@ -8,7 +8,7 @@
 [![Google Analytics 4](https://img.shields.io/badge/Google%20Analytics-4-E37400?logo=googleanalytics&logoColor=white)](#settings)
 [![Composer](https://img.shields.io/badge/Composer-885630?logo=composer&logoColor=white)](#with-composer)
 [![PHPUnit 9.6](https://img.shields.io/badge/PHPUnit-9.6-3C9CD7)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md)
-[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE)
 
 A small WordPress plugin that adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking.
 
@@ -49,7 +49,7 @@ Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless you
 
 ### Set it up
 
-1. Activate **Google Analytics for WordPress** on the Plugins page.
+1. Activate **PC Google Analytics** on the Plugins page.
 2. Go to **Settings > Google Analytics** and enter your ID.
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
@@ -172,7 +172,7 @@ Without `--update`, the script only checks that the template lists the same stri
 
 To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
-For a release, set the same version in `pc-google-analytics.php` (twice) and `readme.txt`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. Composer reads the version from the tag. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice) and `readme.txt`, and add it to `changelog.txt` and to the changelog in `readme.txt`. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. Composer reads the version from the tag. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 
@@ -180,4 +180,4 @@ Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-g
 
 ## Credits and license
 
-Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under the [GPL v2](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE) or later. See the [changelog](https://github.com/soham2008xyz/pc-google-analytics/blob/master/changelog.txt) for what's new.
+Maintained by [Renderbit Technologies](https://www.renderbit.com) ([renderbit](https://profiles.wordpress.org/renderbit/) on WordPress.org) since version 1.2. [praveenchauhan1984](http://lifesoftwares.com/) wrote the original plugin, up to version 1.1, from Hugh Lashbrooke's [WordPress Plugin Template](https://github.com/hlashbrooke/WordPress-Plugin-Template). Licensed under [GPL-2.0-or-later](https://github.com/soham2008xyz/pc-google-analytics/blob/master/LICENSE). See the [changelog](https://github.com/soham2008xyz/pc-google-analytics/blob/master/changelog.txt) for what's new.
