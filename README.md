@@ -54,6 +54,12 @@ Composer puts the plugin in `wp-content/plugins/pc-google-analytics`, unless you
 
 To find your ID in Google Analytics, go to **Admin > Data streams** and click your stream.
 
+### Updates
+
+While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
+
+Version 1.3.3 and earlier don't have this check, so install the next version by hand. If you installed the plugin with Composer, run `composer update soham2008xyz/pc-google-analytics` instead.
+
 ## Settings
 
 | Setting | Option name | What it does |
@@ -111,12 +117,14 @@ Each field needs an `id` and a `type`; the plugin skips fields without them. The
 
 To add a tab, add a section to `$settings` under its own key. A section takes a `title` (the tab's name), a `description` and a list of `fields`, all optional.
 
+`callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. `text_secret` fields and types the plugin doesn't know get no checks.
+
 ## Development
 
 | Path | Contents |
 | --- | --- |
 | `pc-google-analytics.php` | Plugin header, start-up and the tag itself |
-| `includes/` | Main class, settings page and form fields |
+| `includes/` | Main class, settings page, form fields and update check |
 | `assets/js/` | Settings page script |
 | `lang/` | Translation template |
 | `bin/` | Scripts that check a release and build the plugin zip |

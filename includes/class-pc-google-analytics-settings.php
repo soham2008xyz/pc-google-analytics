@@ -57,6 +57,9 @@ class Pc_Google_Analytics_Settings {
 		// Add settings page to menu
 		add_action( 'admin_menu' , array( $this, 'add_menu_item' ) );
 
+		// Load the scripts that the fields need
+		add_action( 'admin_enqueue_scripts', array( $this, 'settings_assets' ) );
+
 		// Warn when the saved ID can no longer collect data
 		add_action( 'admin_notices', array( $this, 'invalid_id_notice' ) );
 
@@ -110,6 +113,72 @@ class Pc_Google_Analytics_Settings {
 	}
 
 	/**
+	 * Clean the submitted roles. Unlike an unsaved option, an empty list
+	 * means that no role is excluded.
+	 * @param  mixed $roles Submitted roles
+	 * @return array        Roles that exist on this site
+	 */
+	public static function sanitize_roles ( $roles ) {
+		return self::keep_known( $roles, array_keys( wp_roles()->roles ) );
+	}
+
+	/**
+	 * Keep the submitted values that are on a list
+	 * @param  mixed $values Submitted values
+	 * @param  array $known  Values to keep
+	 * @return array
+	 */
+	private static function keep_known ( $values, $known ) {
+		$values = is_array( $values ) ? array_map( 'strval', array_filter( $values, 'is_scalar' ) ) : array();
+
+		return array_values( array_unique( array_intersect( $values, array_map( 'strval', $known ) ) ) );
+	}
+
+	/**
+	 * Clean the value of a field that has no callback of its own. Checks only
+	 * what holds for every field of the type. Text is not changed, as added
+	 * fields may hold markup, encoded URLs or several email addresses.
+	 * @param  mixed $value Submitted value, or null if the form sent none
+	 * @param  array $field Field data
+	 * @return mixed        Value to save
+	 */
+	public static function sanitize_field ( $value, $field ) {
+		$type    = isset( $field['type'] ) ? $field['type'] : '';
+		$options = isset( $field['options'] ) && is_array( $field['options'] ) ? array_keys( $field['options'] ) : array();
+
+		switch ( $type ) {
+			case 'text':
+			case 'url':
+			case 'email':
+			case 'password':
+			case 'hidden':
+			case 'textarea':
+			case 'color':
+				return is_scalar( $value ) ? (string) $value : '';
+
+			case 'number':
+				return is_numeric( $value ) ? (string) $value : '';
+
+			case 'checkbox':
+				return 'on' === $value ? 'on' : '';
+
+			case 'radio':
+			case 'select':
+				$known = self::keep_known( array( $value ), $options );
+				return $known ? $known[0] : '';
+
+			case 'checkbox_multi':
+			case 'select_multi':
+				return self::keep_known( $value, $options );
+
+			case 'image':
+				return self::sanitize_image_id( $value );
+		}
+
+		return $value;
+	}
+
+	/**
 	 * Tell admins when the saved ID (such as an old UA- ID) cannot collect data
 	 * @return void
 	 */
@@ -129,25 +198,48 @@ class Pc_Google_Analytics_Settings {
 	 * @return void
 	 */
 	public function add_menu_item () {
-		$page = add_options_page( __( 'Google Analytics', 'pc-google-analytics' ) , __( 'Google Analytics', 'pc-google-analytics' ) , 'manage_options' , $this->parent->_token . '_settings' ,  array( $this, 'settings_page' ) );
-		add_action( 'admin_print_styles-' . $page, array( $this, 'settings_assets' ) );
+		add_options_page( __( 'Google Analytics', 'pc-google-analytics' ) , __( 'Google Analytics', 'pc-google-analytics' ) , 'manage_options' , $this->parent->_token . '_settings' ,  array( $this, 'settings_page' ) );
 	}
 
 	/**
-	 * Load settings JS & CSS
+	 * Load the JS & CSS that the fields on the open tab need
+	 * @param  string $hook_suffix Current admin page
 	 * @return void
 	 */
-	public function settings_assets () {
+	public function settings_assets ( $hook_suffix ) {
+		global $wp_settings_fields;
 
-		// For colour fields added with the pc_google_analytics_settings_fields filter
-		wp_enqueue_style( 'farbtastic' );
-    	wp_enqueue_script( 'farbtastic' );
+		$page = $this->parent->_token . '_settings';
+		if ( 'settings_page_' . $page !== $hook_suffix || empty( $wp_settings_fields[ $page ] ) ) return;
 
-    	// For image fields added with the same filter
-    	wp_enqueue_media();
+		// register_settings() adds only the open tab's fields
+		$types = array();
+		foreach ( $wp_settings_fields[ $page ] as $fields ) {
+			foreach ( $fields as $field ) {
+				if ( isset( $field['args']['field']['type'] ) ) {
+					$types[] = $field['args']['field']['type'];
+				}
+			}
+		}
 
-    	wp_register_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', array( 'farbtastic', 'jquery' ), '1.0.0' );
-    	wp_enqueue_script( $this->parent->_token . '-settings-js' );
+		// The built-in fields need no scripts. Fields added with the
+		// pc_google_analytics_settings_fields filter can.
+		$has_color = in_array( 'color', $types, true );
+		$has_image = in_array( 'image', $types, true );
+		if ( ! $has_color && ! $has_image ) return;
+
+		$dependencies = array( 'jquery' );
+
+		if ( $has_color ) {
+			wp_enqueue_style( 'farbtastic' );
+			$dependencies[] = 'farbtastic';
+		}
+
+		if ( $has_image ) {
+			wp_enqueue_media();
+		}
+
+		wp_enqueue_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', $dependencies, $this->parent->_version, true );
 	}
 
 	/**
@@ -195,7 +287,8 @@ class Pc_Google_Analytics_Settings {
 					'description'	=> __( 'Check if you want to disable tracking of some users by role', 'pc-google-analytics' ),
 					'type'			=> 'checkbox_multi',
 					'options'		=> array( 'administrator' => 'Administrator', 'author' => 'Author', 'contributor' => 'Contributor', 'editor' => 'Editor','subscriber'=>'Subscriber' ),
-					'default'		=> self::DEFAULT_EXCLUDED_ROLES
+					'default'		=> self::DEFAULT_EXCLUDED_ROLES,
+					'callback'		=> array( __CLASS__, 'sanitize_roles' )
 				)
 			)
 		);
@@ -241,6 +334,15 @@ class Pc_Google_Analytics_Settings {
 
 			$current_section = $this->current_tab();
 
+			// Defaults that the front end shares. WordPress doesn't store a value
+			// that equals a registered default, and defaults are registered only
+			// in the admin area, so other fields' defaults must not be registered.
+			$defaults = array(
+				'google_analytics_id' => '',
+				'disable_tracking'    => '',
+				'exclude_users'       => self::DEFAULT_EXCLUDED_ROLES,
+			);
+
 			foreach ( $this->settings as $section => $data ) {
 
 				if ( (string) $section !== $current_section ) continue;
@@ -254,20 +356,35 @@ class Pc_Google_Analytics_Settings {
 
 					$field = wp_parse_args( $field, array( 'label' => '' ) );
 
-					// Validation callback for field
-					$validation = '';
+					// A field's own callback wins, and an empty one turns the checks off
 					if ( isset( $field['callback'] ) ) {
-						$validation = $field['callback'];
-					} elseif ( isset( $field['type'] ) && 'image' === $field['type'] ) {
-						$validation = array( __CLASS__, 'sanitize_image_id' );
+						$validation = is_callable( $field['callback'] ) ? $field['callback'] : null;
+					} else {
+						$validation = function ( $value ) use ( $field ) {
+							return self::sanitize_field( $value, $field );
+						};
+					}
+
+					$args = array(
+						'type'              => in_array( $field['type'], array( 'checkbox_multi', 'select_multi' ), true ) ? 'array' : 'string',
+						'sanitize_callback' => $validation,
+					);
+					if ( isset( $field['default'], $defaults[ $field['id'] ] ) && $field['default'] === $defaults[ $field['id'] ] ) {
+						$args['default'] = $field['default'];
 					}
 
 					// Register field
 					$option_name = $this->base . $field['id'];
-					register_setting( $this->parent->_token . '_settings', $option_name, $validation );
+					register_setting( $this->parent->_token . '_settings', $option_name, $args );
+
+					// Tie the label to the input. Groups get a legend, and hidden inputs cannot have a label.
+					$args = array( 'field' => $field, 'prefix' => $this->base );
+					if ( 'hidden' !== $field['type'] && ! in_array( $field['type'], Pc_Google_Analytics_Admin_API::GROUP_TYPES, true ) ) {
+						$args['label_for'] = $field['id'];
+					}
 
 					// Add field to page
-					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, array( 'field' => $field, 'prefix' => $this->base ) );
+					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, $args );
 				}
 			}
 		}
@@ -286,14 +403,14 @@ class Pc_Google_Analytics_Settings {
 
 		// Build page HTML
 		$html = '<div class="wrap" id="' . $this->parent->_token . '_settings">' . "\n";
-			$html .= '<h2>' . __( 'Google Analytics Settings' , 'pc-google-analytics' ) . '</h2>' . "\n";
+			$html .= '<h1>' . esc_html__( 'Google Analytics Settings' , 'pc-google-analytics' ) . '</h1>' . "\n";
 
 			$tab = $this->current_tab();
 
 			// Show page tabs
 			if ( is_array( $this->settings ) && 1 < count( $this->settings ) ) {
 
-				$html .= '<h2 class="nav-tab-wrapper">' . "\n";
+				$html .= '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Secondary menu' ) . '">' . "\n";
 
 				foreach ( $this->settings as $section => $data ) {
 
@@ -313,7 +430,7 @@ class Pc_Google_Analytics_Settings {
 					$html .= '<a href="' . $tab_link . '" class="' . esc_attr( $class ) . '">' . esc_html( $data['title'] ) . '</a>' . "\n";
 				}
 
-				$html .= '</h2>' . "\n";
+				$html .= '</nav>' . "\n";
 			}
 
 			$html .= '<form method="post" action="options.php" enctype="multipart/form-data">' . "\n";
