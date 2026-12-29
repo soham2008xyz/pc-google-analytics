@@ -125,6 +125,41 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( 'G-NEW', get_option( 'pcga_google_analytics_id' ) );
 	}
 
+	/** @dataProvider data_image_ids */
+	public function test_sanitize_image_id( $submitted, $saved ) {
+		$this->assertSame( $saved, Pc_Google_Analytics_Settings::sanitize_image_id( $submitted ) );
+	}
+
+	public static function data_image_ids() {
+		return array(
+			'ID'     => array( '7', 7 ),
+			'empty'  => array( '', '' ),
+			'zero'   => array( '0', '' ),
+			'markup' => array( '"><script>alert(1)</script>', '' ),
+			'list'   => array( array( '7' ), '' ),
+			'null'   => array( null, '' ),
+		);
+	}
+
+	public function test_image_fields_are_cleaned_when_saved() {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['standard']['fields'][] = array( 'id' => 'logo', 'label' => 'Logo', 'description' => '', 'type' => 'image' );
+			$settings['standard']['fields'][] = array( 'id' => 'own', 'label' => 'Own', 'description' => '', 'type' => 'image', 'callback' => 'strtoupper' );
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+
+		update_option( 'pcga_logo', '"><script>alert(1)</script>' );
+		$this->assertSame( '', get_option( 'pcga_logo' ) );
+		update_option( 'pcga_logo', '12' );
+		$this->assertEquals( 12, get_option( 'pcga_logo' ) );
+
+		// A field's own callback still wins.
+		update_option( 'pcga_own', 'ab' );
+		$this->assertSame( 'AB', get_option( 'pcga_own' ) );
+	}
+
 	public function test_registers_its_options_and_fields() {
 		global $wp_settings_fields;
 		$this->settings->register_settings();

@@ -65,7 +65,7 @@ class Test_Admin_API extends WP_UnitTestCase {
 	}
 
 	public static function data_free_text_types() {
-		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'hidden' ), array( 'textarea' ), array( 'color' ) );
+		return array( array( 'text' ), array( 'url' ), array( 'email' ), array( 'password' ), array( 'number' ), array( 'hidden' ), array( 'textarea' ), array( 'color' ), array( 'image' ) );
 	}
 
 	public function test_textarea_keeps_the_saved_text() {
@@ -126,6 +126,11 @@ class Test_Admin_API extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'id="' . $element . '"', $html );
 		}
 		$this->remove_added_uploads();
+	}
+
+	public function test_image_field_escapes_its_name() {
+		$html = get_echo( array( $this->api, 'display_field' ), array( array( 'prefix' => 'x_', 'field' => array( 'id' => 'f"><script>', 'type' => 'image', 'description' => '' ) ) ) );
+		$this->assertStringNotContainsString( '<script>', $html );
 	}
 
 	public function test_color_field() {
