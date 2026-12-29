@@ -68,7 +68,7 @@ Version 1.3.3 and earlier don't have this check, so install the next version by 
 | Google Analytics ID | `pcga_google_analytics_id` | The plugin adds no tag until this holds a `G-` or `GT-` ID. |
 | Disable Tracking | `pcga_disable_tracking` | `on` removes the tag for everyone. |
 | Wait for consent | `pcga_wait_for_consent` | `on` denies Google consent for cookies until the visitor agrees. Off by default. See [Consent](#consent). |
-| Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. |
+| Exclude Users From Tracking by role | `pcga_exclude_users` | List of roles to skip. A user with several roles is skipped if any one is on the list. Roles from other plugins are included. On multisite, super admins count as administrators. |
 
 The settings stay in the database after you delete the plugin.
 
@@ -217,7 +217,7 @@ Without `--update`, the script only checks that the template lists the same stri
 
 To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
 
-For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. `readme.txt` describes the plugin in the WordPress.org format.
+For a release, set the same version in `pc-google-analytics.php` (twice) and `readme.txt`, and add it to `changelog.txt` and to the changelog in `readme.txt`, if there is one. Check it with `npm ci && bin/check-release.sh`. Once it is on `master` and its tests pass, push a tag with the version, such as `1.4`. GitHub Actions then builds the zip and publishes the release, which the install steps rely on. Composer reads the version from the tag. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
 

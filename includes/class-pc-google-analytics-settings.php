@@ -48,8 +48,8 @@ class Pc_Google_Analytics_Settings {
 
 		$this->base = 'pcga_';
 
-		// Initialise settings
-		add_action( 'init', array( $this, 'init_settings' ), 11 );
+		// Initialise settings once other plugins have added their roles on init
+		add_action( 'wp_loaded', array( $this, 'init_settings' ) );
 
 		// Register plugin settings
 		add_action( 'admin_init' , array( $this, 'register_settings' ) );
@@ -246,8 +246,8 @@ class Pc_Google_Analytics_Settings {
 		$dependencies = array( 'jquery' );
 
 		if ( $has_color ) {
-			wp_enqueue_style( 'farbtastic' );
-			$dependencies[] = 'farbtastic';
+			wp_enqueue_style( 'wp-color-picker' );
+			$dependencies[] = 'wp-color-picker';
 		}
 
 		if ( $has_image ) {
@@ -266,6 +266,14 @@ class Pc_Google_Analytics_Settings {
 		$settings_link = '<a href="options-general.php?page=' . $this->parent->_token . '_settings">' . __( 'Settings', 'pc-google-analytics' ) . '</a>';
   		array_push( $links, $settings_link );
   		return $links;
+	}
+
+	/**
+	 * List the site's roles, including those other plugins add
+	 * @return array Escaped role names in the user's language, by role
+	 */
+	private function role_options () {
+		return array_map( 'esc_html', array_map( 'translate_user_role', wp_roles()->get_names() ) );
 	}
 
 	/**
@@ -309,7 +317,7 @@ class Pc_Google_Analytics_Settings {
 					'label'			=> __( 'Exclude Users From Tracking by role', 'pc-google-analytics' ),
 					'description'	=> __( 'Check if you want to disable tracking of some users by role', 'pc-google-analytics' ),
 					'type'			=> 'checkbox_multi',
-					'options'		=> array( 'administrator' => 'Administrator', 'author' => 'Author', 'contributor' => 'Contributor', 'editor' => 'Editor','subscriber'=>'Subscriber' ),
+					'options'		=> $this->role_options(),
 					'default'		=> self::DEFAULT_EXCLUDED_ROLES,
 					'callback'		=> array( __CLASS__, 'sanitize_roles' )
 				)

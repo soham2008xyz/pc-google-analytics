@@ -64,6 +64,10 @@ Yes. Check "Wait for consent" in the settings. It is off by default. The plugin 
 
 Yes. Return false from the `pc_google_analytics_print_tag` filter to leave the tag out of a page. Post previews and the Customizer preview never get it by default. Use the `pc_google_analytics_config` filter to set the parameters of the `config` command. To add a CSP nonce, use WordPress's `wp_script_attributes` and `wp_inline_script_attributes` filters. [README.md](https://github.com/soham2008xyz/pc-google-analytics#change-the-tag-from-code) has examples.
 
+= Which users can I leave out of tracking? =
+
+On the settings page, tick any role on your site, including roles that other plugins add. On multisite, super admins count as administrators.
+
 = How do I get updates? =
 
 While the plugin is active, WordPress checks GitHub for new releases and shows them on the Plugins page, like any other update. You can also turn on auto-updates there. A new release can take up to a day to appear.
