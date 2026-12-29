@@ -120,12 +120,24 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$html = $this->html( 'image', $id );
 		$this->assertStringContainsString( 'src="' . wp_get_attachment_thumb_url( $id ) . '"', $html );
+		$this->assertStringNotContainsString( 'display:none', $html );
 		$this->assertStringContainsString( 'class="image_data_field" type="hidden" name="x_f" value="' . $id . '"', $html );
 		// assets/js/settings.js finds the field from these IDs.
 		foreach ( array( 'x_f', 'x_f_preview', 'x_f_button', 'x_f_delete' ) as $element ) {
 			$this->assertStringContainsString( 'id="' . $element . '"', $html );
 		}
 		$this->remove_added_uploads();
+	}
+
+	/** @dataProvider data_missing_images */
+	public function test_image_field_hides_the_preview_without_an_image( $saved ) {
+		$html = $this->html( 'image', $saved );
+		$this->assertStringContainsString( 'class="image_preview" style="display:none"', $html );
+		$this->assertStringNotContainsString( 'src=', $html );
+	}
+
+	public static function data_missing_images() {
+		return array( array( null ), array( '' ), array( 999999 ) );
 	}
 
 	public function test_image_field_escapes_its_name() {
