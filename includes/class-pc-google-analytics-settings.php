@@ -231,8 +231,8 @@ class Pc_Google_Analytics_Settings {
 		$dependencies = array( 'jquery' );
 
 		if ( $has_color ) {
-			wp_enqueue_style( 'farbtastic' );
-			$dependencies[] = 'farbtastic';
+			wp_enqueue_style( 'wp-color-picker' );
+			$dependencies[] = 'wp-color-picker';
 		}
 
 		if ( $has_image ) {

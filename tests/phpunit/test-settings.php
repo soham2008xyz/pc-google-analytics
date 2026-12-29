@@ -572,8 +572,8 @@ class Test_Settings extends WP_UnitTestCase {
 
 	private function assert_assets( $settings_js, $colour, $media ) {
 		$this->assertSame( $settings_js, wp_script_is( 'pc_google_analytics-settings-js' ) );
-		$this->assertSame( $colour, wp_script_is( 'farbtastic' ) );
-		$this->assertSame( $colour, wp_style_is( 'farbtastic' ) );
+		$this->assertSame( $colour, wp_script_is( 'wp-color-picker' ) );
+		$this->assertSame( $colour, wp_style_is( 'wp-color-picker' ) );
 		$this->assertSame( $media, wp_script_is( 'media-editor' ) );
 	}
 

@@ -25,16 +25,35 @@ const { chromium } = require( 'playwright' );
 	const roles = page.getByRole( 'group', { name: 'Exclude Users From Tracking by role', exact: true } );
 	assert.strictEqual( await roles.getByRole( 'checkbox' ).count(), 5 );
 	assert.strictEqual( await page.getByRole( 'heading', { level: 1 } ).count(), 1 );
-	assert.strictEqual( await page.locator( 'nav.nav-tab-wrapper .nav-tab' ).count(), 2 );
+	assert.strictEqual( await page.locator( 'nav.nav-tab-wrapper .nav-tab' ).count(), 3 );
 	for ( const name of [ 'Disable Tracking', 'color', 'select_multi' ] ) {
 		assert.strictEqual( await page.getByLabel( name, { exact: true } ).count(), 1, name );
 	}
 	console.log( '  ok   headings, labels and descriptions' );
 
-	await page.click( '.color' );
-	await page.waitForSelector( '.colorpicker .farbtastic', { state: 'visible' } );
+	// By keyboard alone: open the picker, type a colour, move the handle, close it.
+	await page.focus( '.wp-color-result' );
+	await page.keyboard.press( 'Enter' );
+	await page.waitForSelector( '.iris-picker', { state: 'visible' } );
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.type( '#336699' );
+	assert.strictEqual( await page.inputValue( '#test_color' ), '#336699' );
+	// Iris reads typed text after a short delay, then colours the button.
+	await page.waitForFunction( () => getComputedStyle( document.querySelector( '.wp-color-result' ) ).backgroundColor === 'rgb(51, 102, 153)' );
+	await page.focus( '.iris-square-value' );
+	await page.keyboard.press( 'ArrowUp' );
+	const colour = await page.inputValue( '#test_color' );
+	assert.match( colour, /^#[0-9a-f]{6}$/ );
+	assert.notStrictEqual( colour, '#336699' );
+	await page.focus( '.wp-color-result' );
+	await page.keyboard.press( 'Enter' );
+	await page.waitForSelector( '.iris-picker', { state: 'hidden' } );
+
+	// By mouse: a click elsewhere closes it.
+	await page.click( '.wp-color-result' );
+	await page.waitForSelector( '.iris-picker', { state: 'visible' } );
 	await page.mouse.click( 700, 5 );
-	await page.waitForSelector( '.colorpicker', { state: 'hidden' } );
+	await page.waitForSelector( '.iris-picker', { state: 'hidden' } );
 	console.log( '  ok   colour picker' );
 
 	const first = '#pcga_test_image';
@@ -100,10 +119,11 @@ const { chromium } = require( 'playwright' );
 	await page.click( 'input[name=Submit]' );
 	await page.waitForURL( /settings-updated/ );
 	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
+	assert.strictEqual( await page.inputValue( '#test_color' ), colour );
 	console.log( '  ok   save settings' );
 
 	await page.click( '.nav-tab:text-is("Extra")' );
-	assert.strictEqual( await page.locator( 'script[src*="settings.js"], script[src*="farbtastic"], script[src*="media-editor"]' ).count(), 0 );
+	assert.strictEqual( await page.locator( 'script[src*="settings.js"], script[src*="color-picker"], script[src*="media-editor"]' ).count(), 0 );
 	console.log( '  ok   no extra scripts on a tab that needs none' );
 	await page.fill( '#test_extra', 'hello' );
 	await page.click( 'input[name=Submit]' );
@@ -112,6 +132,12 @@ const { chromium } = require( 'playwright' );
 	await page.click( '.nav-tab >> nth=0' );
 	assert.strictEqual( await page.inputValue( '#google_analytics_id' ), 'G-ABC123' );
 	console.log( '  ok   saving one tab keeps the others' );
+
+	await page.click( '.nav-tab:text-is("Image")' );
+	assert.strictEqual( await page.locator( 'script[src*="color-picker"]' ).count(), 0 );
+	await page.click( '#pcga_test_only_image_button' );
+	await modal.waitFor();
+	console.log( '  ok   image field on a tab without a colour field' );
 
 	const visitor = await ( await browser.newContext() ).newPage();
 	visitor.on( 'pageerror', ( e ) => errors.push( e.message ) );
