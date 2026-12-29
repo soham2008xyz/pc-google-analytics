@@ -21,6 +21,10 @@ on:
       - Gruntfile.js
   pull_request:
     paths-ignore: *untested
+  # Mondays. Catches WordPress releases that come out while no one pushes.
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,7 +46,7 @@ jobs:
       include: ${{ steps.read.outputs.include }}
       database: ${{ steps.read.outputs.database }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -50,7 +54,8 @@ jobs:
       # version and hold up to five WordPress versions, newest first. This keeps
       # the run within GitHub's limit of 20 jobs at once. The newest pair also
       # runs the browser tests. "releases" is the newest release of each
-      # WordPress version, for the cache key.
+      # WordPress version, for the cache key. The nightly build changes daily, so
+      # its job has none.
       - id: read
         run: |
           curl -fsS --max-time 20 --retry 4 --retry-all-errors -o "$RUNNER_TEMP/releases.json" https://api.wordpress.org/core/stable-check/1.0/
@@ -61,7 +66,8 @@ jobs:
               | ([$group[].value[]] | unique[]) as $php
               | [$group[] | select(.value | index($php)) | .key] as $wordpress
               | {php: $php, wordpress: ($wordpress | join(" ")), label: ($wordpress | join(", ")), releases: ($wordpress | map(newest) | join("-"))}]
-            | sort_by(.php | split(".") | map(-tonumber)) | first.browser = "1"' tests/versions.json)
+            | sort_by(.php | split(".") | map(-tonumber)) | first.browser = "1"
+            | . + [{php: first.php, wordpress: "nightly", label: "nightly"}]' tests/versions.json)
           echo "include=$include" >> "$GITHUB_OUTPUT"
           database=$(docker compose -f tests/compose.yml config --images)
           echo "database=$database" >> "$GITHUB_OUTPUT"
@@ -86,11 +92,11 @@ jobs:
           --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: mysqli, gd
@@ -98,15 +104,21 @@ jobs:
           coverage: none
 
       # setup-php does not retry this download, and carries on when it fails.
+      # To update, change the version and the checksum, which each WP-CLI
+      # release lists in its .phar.sha512 file.
       - name: Install WP-CLI
         run: |
-          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          curl -fsSL --retry 5 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v$VERSION/wp-cli-$VERSION.phar"
+          echo "$SHA512  $RUNNER_TEMP/wp" | sha512sum --check --strict
           sudo install -m 755 "$RUNNER_TEMP/wp" /usr/local/bin/wp
           wp --version
+        env:
+          VERSION: 3.0.1
+          SHA512: 1483f4d6e463633adf961044b8dee3d231e74a5b44351cc37705ae42d48314262bd8f026218347211fab8b515d270f678d9665b97359de90c050403c70b6b66d
 
       # Holds downloads only. composer.lock sets the versions.
       - name: Cache Composer downloads
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/composer
           key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
@@ -119,7 +131,7 @@ jobs:
       - name: Cache Playwright
         if: matrix.browser
         id: playwright
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             tests/node_modules
@@ -137,13 +149,15 @@ jobs:
           CACHED: ${{ steps.playwright.outputs.cache-hit }}
 
       - name: Cache WordPress
-        uses: actions/cache@v6
+        if: matrix.releases
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/wordpress
           key: wordpress-${{ matrix.releases }}
 
       # Tests every version even when one fails. Each gets its own database and
-      # port, so nothing left over from one can affect the next.
+      # port, so nothing left over from one can affect the next. A failure on the
+      # nightly build is only a warning, except in the weekly run.
       - name: Run tests
         run: |
           failed=0
@@ -155,6 +169,8 @@ jobs:
             echo "::endgroup::"
             if [ "$result" = 0 ]; then
               echo "WordPress $version passed"
+            elif [ "$version" = nightly ] && [ "$GITHUB_EVENT_NAME" != schedule ]; then
+              echo "::warning::WordPress nightly, PHP $PHP failed"
             else
               echo "::error::WordPress $version, PHP $PHP failed"
               failed=1
@@ -192,8 +208,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - run: php tests/check-versions.php
+
+  # Opens an issue when the weekly run fails, or comments on the one still open.
+  report:
+    name: Report a failed weekly run
+    needs: [passed, versions]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.passed.result != 'success' || needs.versions.result != 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: |
+          body="The weekly test run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          - Tests: $TESTS
+          - Version list is up to date: $VERSIONS"
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/issues" -f state=open -f creator='github-actions[bot]' -f per_page=100 \
+            --jq 'map(select(.title == env.TITLE)) | first | .number // empty')
+          if [ -n "$number" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="$body" --jq .html_url
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" -f body="$body" --jq .html_url
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Weekly test run failed
+          TESTS: ${{ needs.passed.result }}
+          VERSIONS: ${{ needs.versions.result }}
