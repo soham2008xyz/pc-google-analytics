@@ -168,8 +168,8 @@ class Pc_Google_Analytics_Settings {
 	private function settings_fields () {
 
 		$settings['standard'] = array(
-			'title'					=> __( '', 'pc-google-analytics' ),
-			'description'			=> __( '', 'pc-google-analytics' ),
+			'title'					=> '',
+			'description'			=> '',
 			'fields'				=> array(
 				array(
 					'id' 			=> 'google_analytics_id',
@@ -346,7 +346,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __clone () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
 	} // End __clone()
 
 	/**
@@ -355,7 +355,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __wakeup () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
 	} // End __wakeup()
 
 }
