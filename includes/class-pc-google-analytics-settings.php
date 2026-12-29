@@ -57,6 +57,9 @@ class Pc_Google_Analytics_Settings {
 		// Add settings page to menu
 		add_action( 'admin_menu' , array( $this, 'add_menu_item' ) );
 
+		// Load the scripts that the fields need
+		add_action( 'admin_enqueue_scripts', array( $this, 'settings_assets' ) );
+
 		// Warn when the saved ID can no longer collect data
 		add_action( 'admin_notices', array( $this, 'invalid_id_notice' ) );
 
@@ -129,25 +132,48 @@ class Pc_Google_Analytics_Settings {
 	 * @return void
 	 */
 	public function add_menu_item () {
-		$page = add_options_page( __( 'Google Analytics', 'pc-google-analytics' ) , __( 'Google Analytics', 'pc-google-analytics' ) , 'manage_options' , $this->parent->_token . '_settings' ,  array( $this, 'settings_page' ) );
-		add_action( 'admin_print_styles-' . $page, array( $this, 'settings_assets' ) );
+		add_options_page( __( 'Google Analytics', 'pc-google-analytics' ) , __( 'Google Analytics', 'pc-google-analytics' ) , 'manage_options' , $this->parent->_token . '_settings' ,  array( $this, 'settings_page' ) );
 	}
 
 	/**
-	 * Load settings JS & CSS
+	 * Load the JS & CSS that the fields on the open tab need
+	 * @param  string $hook_suffix Current admin page
 	 * @return void
 	 */
-	public function settings_assets () {
+	public function settings_assets ( $hook_suffix ) {
+		global $wp_settings_fields;
 
-		// For colour fields added with the pc_google_analytics_settings_fields filter
-		wp_enqueue_style( 'farbtastic' );
-    	wp_enqueue_script( 'farbtastic' );
+		$page = $this->parent->_token . '_settings';
+		if ( 'settings_page_' . $page !== $hook_suffix || empty( $wp_settings_fields[ $page ] ) ) return;
 
-    	// For image fields added with the same filter
-    	wp_enqueue_media();
+		// register_settings() adds only the open tab's fields
+		$types = array();
+		foreach ( $wp_settings_fields[ $page ] as $fields ) {
+			foreach ( $fields as $field ) {
+				if ( isset( $field['args']['field']['type'] ) ) {
+					$types[] = $field['args']['field']['type'];
+				}
+			}
+		}
 
-    	wp_register_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', array( 'farbtastic', 'jquery' ), '1.0.0' );
-    	wp_enqueue_script( $this->parent->_token . '-settings-js' );
+		// The built-in fields need no scripts. Fields added with the
+		// pc_google_analytics_settings_fields filter can.
+		$has_color = in_array( 'color', $types, true );
+		$has_image = in_array( 'image', $types, true );
+		if ( ! $has_color && ! $has_image ) return;
+
+		$dependencies = array( 'jquery' );
+
+		if ( $has_color ) {
+			wp_enqueue_style( 'farbtastic' );
+			$dependencies[] = 'farbtastic';
+		}
+
+		if ( $has_image ) {
+			wp_enqueue_media();
+		}
+
+		wp_enqueue_script( $this->parent->_token . '-settings-js', $this->parent->assets_url . 'js/settings' . $this->parent->script_suffix . '.js', $dependencies, $this->parent->_version, true );
 	}
 
 	/**
