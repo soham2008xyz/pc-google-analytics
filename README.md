@@ -85,6 +85,8 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 
 [`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
 
+A `text_secret` field never shows its saved value. Saving it empty keeps the value, unless the field has its own `callback`. To clear it, delete the option.
+
 ## Development
 
 | Path | Contents |

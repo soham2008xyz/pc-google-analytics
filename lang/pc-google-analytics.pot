@@ -49,6 +49,14 @@ msgstr ""
 msgid "Enter your G- ID"
 msgstr ""
 
+#: includes/lib/class-pc-google-analytics-admin-api.php
+msgid "Saved."
+msgstr ""
+
+#: includes/lib/class-pc-google-analytics-admin-api.php
+msgid "Saved. Leave empty to keep it."
+msgstr ""
+
 #: includes/class-pc-google-analytics-settings.php:125
 msgid "Disable Tracking"
 msgstr ""

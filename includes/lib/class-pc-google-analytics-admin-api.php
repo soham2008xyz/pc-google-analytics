@@ -92,6 +92,12 @@ class Pc_Google_Analytics_Admin_API {
 
 			case 'text_secret':
 				$html .= '<input id="' . esc_attr( $field['id'] ) . '" type="text" name="' . esc_attr( $option_name ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '" value="" />' . "\n";
+
+				// Say that a value is saved, without showing it. A field's own callback may not keep it.
+				if ( ! $post && ! in_array( $option, array( false, null, '' ), true ) ) {
+					$hint  = isset( $field['callback'] ) ? __( 'Saved.', 'pc-google-analytics' ) : __( 'Saved. Leave empty to keep it.', 'pc-google-analytics' );
+					$html .= '<em>' . esc_html( $hint ) . '</em>' . "\n";
+				}
 			break;
 
 			case 'textarea':

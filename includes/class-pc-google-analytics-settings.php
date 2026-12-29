@@ -233,16 +233,22 @@ class Pc_Google_Analytics_Settings {
 
 				foreach ( $data['fields'] as $field ) {
 
+					$option_name = $this->base . $field['id'];
+
 					// Validation callback for field
 					$validation = '';
 					if ( isset( $field['callback'] ) ) {
 						$validation = $field['callback'];
 					} elseif ( isset( $field['type'] ) && 'image' === $field['type'] ) {
 						$validation = array( __CLASS__, 'sanitize_image_id' );
+					} elseif ( isset( $field['type'] ) && 'text_secret' === $field['type'] ) {
+						// The form never shows the saved value, so an empty one means "no change"
+						$validation = function ( $value ) use ( $option_name ) {
+							return null === $value || '' === $value ? get_option( $option_name, '' ) : $value;
+						};
 					}
 
 					// Register field
-					$option_name = $this->base . $field['id'];
 					register_setting( $this->parent->_token . '_settings', $option_name, $validation );
 
 					// Add field to page

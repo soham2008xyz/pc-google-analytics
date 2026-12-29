@@ -86,6 +86,21 @@ class Test_Admin_API extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'hunter2', $html );
 	}
 
+	public function test_secret_text_shows_a_hint_only_when_a_value_is_saved() {
+		$this->assertStringContainsString( 'Saved. Leave empty to keep it.', $this->html( 'text_secret', 'hunter2' ) );
+		$this->assertStringContainsString( 'Saved. Leave empty to keep it.', $this->html( 'text_secret', '0' ) );
+		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', '' ) );
+		$this->assertStringNotContainsString( 'Saved.', $this->html( 'text_secret', null, array( 'default' => 'fallback' ) ) );
+	}
+
+	/** Its own callback decides what an empty value does. */
+	public function test_secret_text_with_a_callback_does_not_promise_to_keep_the_value() {
+		$html = $this->html( 'text_secret', 'hunter2', array( 'callback' => 'strtoupper' ) );
+		$this->assertStringContainsString( 'Saved.', $html );
+		$this->assertStringNotContainsString( 'Leave empty', $html );
+		$this->assertStringNotContainsString( 'hunter2', $html );
+	}
+
 	public function test_checkbox() {
 		$this->assertStringContainsString( 'checked="checked"', $this->html( 'checkbox', 'on' ) );
 		$this->assertStringNotContainsString( 'checked', $this->html( 'checkbox', '' ) );

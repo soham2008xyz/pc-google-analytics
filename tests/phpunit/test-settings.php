@@ -160,6 +160,34 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( 'AB', get_option( 'pcga_own' ) );
 	}
 
+	public function test_secret_fields_keep_the_saved_value_when_submitted_empty() {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$settings['standard']['fields'][] = array( 'id' => 'secret', 'label' => 'Secret', 'description' => '', 'type' => 'text_secret', 'placeholder' => '' );
+			$settings['standard']['fields'][] = array( 'id' => 'own', 'label' => 'Own', 'description' => '', 'type' => 'text_secret', 'placeholder' => '', 'callback' => 'strtoupper' );
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+
+		update_option( 'pcga_secret', '' );
+		$this->assertSame( '', get_option( 'pcga_secret' ) );
+		update_option( 'pcga_secret', 'hunter2' );
+		$this->assertSame( 'hunter2', get_option( 'pcga_secret' ) );
+		update_option( 'pcga_secret', '' );
+		$this->assertSame( 'hunter2', get_option( 'pcga_secret' ) );
+		// options.php saves null when the form does not send the field.
+		update_option( 'pcga_secret', null );
+		$this->assertSame( 'hunter2', get_option( 'pcga_secret' ) );
+		update_option( 'pcga_secret', '0' );
+		$this->assertSame( '0', get_option( 'pcga_secret' ) );
+
+		// A field's own callback still wins.
+		update_option( 'pcga_own', 'ab' );
+		$this->assertSame( 'AB', get_option( 'pcga_own' ) );
+		update_option( 'pcga_own', '' );
+		$this->assertSame( '', get_option( 'pcga_own' ) );
+	}
+
 	public function test_registers_its_options_and_fields() {
 		global $wp_settings_fields;
 		$this->settings->register_settings();
