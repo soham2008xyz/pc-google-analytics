@@ -2,9 +2,12 @@
 	"name": "pc-google-analytics",
 	"private": true,
 	"scripts": {
+		"lint": "eslint .",
 		"zip": "grunt && bash bin/build-zip.sh"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.17.0",
 		"grunt": "~1.6.1",
 		"grunt-contrib-uglify": "~5.2.2"
 	}

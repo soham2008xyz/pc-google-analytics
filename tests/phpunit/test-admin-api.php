@@ -116,6 +116,58 @@ class Test_Admin_API extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * A saved list holds strings, but PHP turns a numeric option key into an int.
+	 *
+	 * @dataProvider data_multi_types
+	 */
+	public function test_numeric_choices_match_saved_strings( $type ) {
+		$options = array( 'options' => array( 0 => 'None', 1 => 'One', 2 => 'Two', 'a' => 'Apple' ) );
+		$this->assertSame( array( '0', '2' ), $this->chosen( $this->html( $type, array( '0', '2' ), $options ) ) );
+		$this->assertSame( array( '1' ), $this->chosen( $this->html( $type, array( 1 ), $options ) ) );
+		// PHP 7.4 counts 0 and 'a' as equal in a loose comparison.
+		$this->assertSame( array( 'a' ), $this->chosen( $this->html( $type, array( 'a' ), $options ) ) );
+		$this->assertSame( array(), $this->chosen( $this->html( $type, array( '01', array( '1' ), null ), $options ) ) );
+	}
+
+	public static function data_multi_types() {
+		return array( array( 'checkbox_multi' ), array( 'select_multi' ) );
+	}
+
+	/** @dataProvider data_label_types */
+	public function test_option_labels_are_escaped( $type ) {
+		$html = $this->html( $type, 'a', array( 'options' => array( 'a' => 'Fish &amp; <script>alert(1)</script>chips' ) ) );
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertStringContainsString( 'Fish &amp; ', $html );
+	}
+
+	public static function data_label_types() {
+		return array( array( 'checkbox_multi' ), array( 'radio' ), array( 'select' ), array( 'select_multi' ) );
+	}
+
+	/** @dataProvider data_description_types */
+	public function test_descriptions_keep_only_safe_html( $type ) {
+		$safe = 'See <a href="https://example.org/">the <strong>docs</strong></a>';
+		$html = $this->html( $type, 'a', array( 'description' => $safe . '<script>alert(1)</script><img src="x" onerror="alert(1)">' ) );
+		$this->assertStringContainsString( $safe, $html );
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertStringNotContainsString( 'onerror', $html );
+	}
+
+	public static function data_description_types() {
+		return array( array( 'text' ), array( 'checkbox_multi' ) );
+	}
+
+	/** @dataProvider data_html_label_types */
+	public function test_choice_labels_keep_safe_html( $type ) {
+		$html = $this->html( $type, 'a', array( 'options' => array( 'a' => '<strong>Apple</strong>' ) ) );
+		$this->assertStringContainsString( '<strong>Apple</strong></label>', $html );
+	}
+
+	public static function data_html_label_types() {
+		return array( array( 'checkbox_multi' ), array( 'radio' ) );
+	}
+
 	public function test_image_field() {
 		$id   = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$html = $this->html( 'image', $id );

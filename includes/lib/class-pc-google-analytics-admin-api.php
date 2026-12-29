@@ -13,12 +13,12 @@ class Pc_Google_Analytics_Admin_API {
 
 	/**
 	 * Generate HTML for displaying fields
-	 * @param  array   $field Field data
-	 * @param  boolean $echo  Whether to echo the field HTML or return it
-	 * @return void
+	 * @param  array         $data Field data, or an array with the field data in 'field' and the option name's prefix in 'prefix'
+	 * @param  WP_Post|false $post Post whose meta holds the value, or false to read an option
+	 * @param  boolean       $echo Whether to echo the field HTML or return it
+	 * @return string|void         Field HTML, if $echo is false
 	 */
 	public function display_field ( $data = array(), $post = false, $echo = true ) {
-//echo "yes";print_r($data);
 		// Get field info
 		if ( isset( $data['field'] ) ) {
 			$field = $data['field'];
@@ -109,10 +109,10 @@ class Pc_Google_Analytics_Admin_API {
 			case 'checkbox_multi':
 				foreach ( $field['options'] as $k => $v ) {
 					$checked = false;
-					if (is_array($data) && in_array( $k, $data ) ) {
+					if ( $this->is_chosen( $k, $data ) ) {
 						$checked = true;
 					}
-					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '" class="checkbox_multi"><input type="checkbox" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '[]" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . $v . '</label> ';
+					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '" class="checkbox_multi"><input type="checkbox" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '[]" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . wp_kses_post( $v ) . '</label> ';
 				}
 			break;
 
@@ -122,7 +122,7 @@ class Pc_Google_Analytics_Admin_API {
 					if ( $k == $data ) {
 						$checked = true;
 					}
-					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '"><input type="radio" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . $v . '</label> ';
+					$html .= '<label for="' . esc_attr( $field['id'] . '_' . $k ) . '"><input type="radio" ' . checked( $checked, true, false ) . ' name="' . esc_attr( $option_name ) . '" value="' . esc_attr( $k ) . '" id="' . esc_attr( $field['id'] . '_' . $k ) . '" /> ' . wp_kses_post( $v ) . '</label> ';
 				}
 			break;
 
@@ -133,7 +133,7 @@ class Pc_Google_Analytics_Admin_API {
 					if ( $k == $data ) {
 						$selected = true;
 					}
-					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . $v . '</option>';
+					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . esc_html( $v ) . '</option>';
 				}
 				$html .= '</select> ';
 			break;
@@ -142,10 +142,10 @@ class Pc_Google_Analytics_Admin_API {
 				$html .= '<select name="' . esc_attr( $option_name ) . '[]" id="' . esc_attr( $field['id'] ) . '" multiple="multiple">';
 				foreach ( $field['options'] as $k => $v ) {
 					$selected = false;
-					if ( is_array( $data ) && in_array( $k, $data ) ) {
+					if ( $this->is_chosen( $k, $data ) ) {
 						$selected = true;
 					}
-					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . $v . '</option>';
+					$html .= '<option ' . selected( $selected, true, false ) . ' value="' . esc_attr( $k ) . '">' . esc_html( $v ) . '</option>';
 				}
 				$html .= '</select> ';
 			break;
@@ -176,7 +176,7 @@ class Pc_Google_Analytics_Admin_API {
 			case 'checkbox_multi':
 			case 'radio':
 			case 'select_multi':
-				$html .= '<br/><span class="description">' . $field['description'] . '</span>';
+				$html .= '<br/><span class="description">' . wp_kses_post( $field['description'] ) . '</span>';
 			break;
 
 			default:
@@ -184,7 +184,7 @@ class Pc_Google_Analytics_Admin_API {
 					$html .= '<label for="' . esc_attr( $field['id'] ) . '">' . "\n";
 				}
 
-				$html .= '<span class="description">' . $field['description'] . '</span>' . "\n";
+				$html .= '<span class="description">' . wp_kses_post( $field['description'] ) . '</span>' . "\n";
 
 				if ( ! $post ) {
 					$html .= '</label>' . "\n";
@@ -196,9 +196,21 @@ class Pc_Google_Analytics_Admin_API {
 			return $html;
 		}
 
-		echo $html;
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each part is escaped above.
 
 	}
+
+	/**
+	 * Check whether a list of saved values holds an option key
+	 * @param  int|string $key  Option key. PHP turns numeric keys into integers.
+	 * @param  mixed      $data Saved value
+	 * @return boolean          False when the saved value is not a list
+	 */
+	private function is_chosen ( $key, $data ) {
+		return is_array( $data ) && in_array( (string) $key, array_map( 'strval', array_filter( $data, 'is_scalar' ) ), true );
+	}
+
+	// phpcs:disable -- #37 removes the meta box methods from here to the end.
 
 	/**
 	 * Validate form field

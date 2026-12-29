@@ -83,6 +83,8 @@ add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
 } );
 ```
 
+Labels and descriptions can hold the same HTML as a post, such as links. Labels in a `select` or `select_multi` list are plain text.
+
 [`class-pc-google-analytics-admin-api.php`](https://github.com/soham2008xyz/pc-google-analytics/blob/master/includes/lib/class-pc-google-analytics-admin-api.php) lists the field types.
 
 ## Development
@@ -118,6 +120,16 @@ To run the tests on the newest WordPress 7.2.x:
 composer install
 tests/run.sh 7.2
 ```
+
+To check the coding standards, which GitHub Actions also does:
+
+```sh
+vendor/bin/phpcs
+npm ci
+npm run lint
+```
+
+`phpcs.xml.dist` lists the rules the older code does not pass yet, and how to shrink that list.
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
