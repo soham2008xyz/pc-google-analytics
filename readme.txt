@@ -55,6 +55,10 @@ In Google Analytics, go to Admin > Data streams and click your stream. Copy the 
 
 No. Google has shut down Universal Analytics, so UA- IDs no longer collect data. Create a Google Analytics 4 property and enter its G- ID instead.
 
+= Which users can I leave out of tracking? =
+
+On the settings page, tick any role on your site, including roles that other plugins add. On multisite, super admins count as administrators.
+
 = Where can I get support? =
 
 Ask setup questions in [GitHub Discussions](https://github.com/soham2008xyz/pc-google-analytics/discussions). To report a bug, open an issue on [GitHub](https://github.com/soham2008xyz/pc-google-analytics/issues). The original plugin's WordPress.org listing is closed.

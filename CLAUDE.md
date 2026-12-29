@@ -39,7 +39,7 @@ Things that are easy to miss:
 
 - An option's name is `pcga_` plus the field's `id`. The page slug, settings group and filter names start with `pc_google_analytics` instead.
 - The `pc_google_analytics_settings_fields` filter is public: site owners add fields and tabs with it (see `README.md`). The built-in fields don't use the colour, image and other extra field types, or `settings.js`, but added fields can, so they aren't dead code.
-- The filter runs on `init` at priority 11, after translations load at 0.
+- The filter runs on `wp_loaded`, after translations load and other plugins add their roles on `init`.
 - `register_settings()` registers only the current tab's fields (the first tab by default). This stops WordPress from blanking the other tabs' options on save.
 - `is_valid_tag_id()` checks the ID both on save and before printing, as old `UA-` IDs may still be in the database.
 - `DEFAULT_EXCLUDED_ROLES` applies only until `pcga_exclude_users` is first saved. A saved empty value means no role is excluded. The front end and the settings page must use the same default.

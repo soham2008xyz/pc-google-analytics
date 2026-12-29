@@ -2,7 +2,7 @@
 
 `tests/run.sh 7.2` installs the newest WordPress 7.2.x in a temporary folder and tests the plugin on it:
 
-1. **PHPUnit** (`tests/phpunit`): tests each class with WordPress's own test library.
+1. **PHPUnit** (`tests/phpunit`): tests each class with WordPress's own test library, first on a single site, then on multisite.
 2. **HTTP:** activates the plugin, saves settings, checks the tag and uninstalls. Any PHP or WordPress notice from the plugin is a failure.
 3. **Browser** (`tests/browser.js`, only with `BROWSER=1`): checks the settings page scripts in Chromium.
 

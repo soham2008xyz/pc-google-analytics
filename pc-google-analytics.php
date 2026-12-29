@@ -61,7 +61,14 @@ function pc_google_analytics_front() {
 		 
 		 if(!empty($exclude_users) && is_array($exclude_users) && is_user_logged_in()){
 		 
-			 foreach ( wp_get_current_user()->roles as $role ) {
+			 $roles = wp_get_current_user()->roles;
+
+			 // Super admins may have no role on this site, but can do all an administrator can
+			 if ( is_multisite() && is_super_admin() ) {
+				$roles[] = 'administrator';
+			 }
+
+			 foreach ( $roles as $role ) {
 				if ( in_array( $role, $exclude_users, true ) ) {
 					$flag=1;
 				}

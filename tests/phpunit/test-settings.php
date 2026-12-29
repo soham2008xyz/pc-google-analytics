@@ -211,6 +211,42 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( 1, preg_match_all( '/checked=/', $html ) );
 	}
 
+	private function role_options() {
+		return array_column( $this->settings->settings['standard']['fields'], 'options', 'id' )['exclude_users'];
+	}
+
+	public function test_lists_roles_added_late_on_init() {
+		add_action( 'init', function () {
+			add_role( 'shop_manager', 'Shop <b>manager' );
+		}, 999 );
+		do_action( 'init' );
+		do_action( 'wp_loaded' );
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		remove_role( 'shop_manager' );
+
+		$this->assertMatchesRegularExpression( '/name="pcga_exclude_users\[\]" value="shop_manager"/', $html );
+		$this->assertStringContainsString( 'Shop &lt;b&gt;manager', $html );
+	}
+
+	public function test_does_not_list_removed_roles() {
+		remove_role( 'contributor' );
+		$this->settings->init_settings();
+		$roles = $this->role_options();
+		add_role( 'contributor', 'Contributor', array( 'edit_posts' => true, 'read' => true, 'level_0' => true, 'level_1' => true, 'delete_posts' => true ) );
+
+		$this->assertArrayNotHasKey( 'contributor', $roles );
+		$this->assertArrayHasKey( 'editor', $roles );
+	}
+
+	public function test_role_names_are_translated() {
+		add_filter( 'gettext_with_context', function ( $translation, $text, $context ) {
+			return 'User role' === $context && 'Editor' === $text ? 'Redakteur' : $translation;
+		}, 10, 3 );
+		$this->settings->init_settings();
+		$this->assertSame( 'Redakteur', $this->role_options()['editor'] );
+	}
+
 	public function test_page_shows_tabs_for_several_sections() {
 		$this->add_second_section();
 		$_GET['tab']              = 'extra';
