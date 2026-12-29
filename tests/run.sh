@@ -15,6 +15,8 @@
 # Settings: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, PORT.
 # WP_CACHE names a folder that keeps the WordPress downloads for the next run.
 # BROWSER=1 also runs tests/browser.js, which needs Playwright.
+# KEEP=1 keeps the temporary folder and the database, which are deleted at the
+# end otherwise.
 
 set -uo pipefail
 
@@ -29,11 +31,30 @@ export DB_HOST=${DB_HOST:-127.0.0.1} DB_USER=${DB_USER:-root} DB_PASSWORD=${DB_P
 port=${PORT:-8765}
 url=http://127.0.0.1:$port
 plugin=$(cd "$(dirname "$0")/.." && pwd)
-work=$(mktemp -d)
+work=$(mktemp -d) || exit
 cache=${WP_CACHE:-$work/cache}
 site=$work/site
 export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
 failures=0
+server=
+database=
+
+# Runs however the script ends, and doesn't change its exit code. Leaves the
+# database alone if the script stopped before creating it.
+cleanup() {
+	[ -z "$server" ] || { kill "$server"; wait "$server"; } 2>/dev/null
+	if [ "${KEEP:-}" = 1 ]; then
+		echo "Kept $work${database:+ and the database $database}"
+		return
+	fi
+	rm -rf "$work"
+	[ -z "$database" ] || php -r '
+		mysqli_report( MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT );
+		$db = new mysqli( getenv( "DB_HOST" ), getenv( "DB_USER" ), getenv( "DB_PASSWORD" ) );
+		$db->query( "DROP DATABASE IF EXISTS `" . str_replace( "`", "``", getenv( "DB_NAME" ) ) . "`" );
+	' || echo "WARNING: could not drop the database $database" >&2
+}
+trap cleanup EXIT
 
 die() { echo "ERROR: $1" >&2; exit 1; }
 ok() { echo "  ok   $1"; }
@@ -81,6 +102,7 @@ php -r '
 	$db->query( "DROP DATABASE IF EXISTS $name" );
 	$db->query( "CREATE DATABASE $name" );
 ' || die 'database setup failed'
+database=$DB_NAME
 site_wp config create --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PASSWORD" --dbhost="$DB_HOST" --skip-check --extra-php >/dev/null <<'PHP' || die 'wp-config.php setup failed'
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_DISPLAY', false );
@@ -108,7 +130,6 @@ log=$site/wp-content/diagnostics.log
 
 PHP_CLI_SERVER_WORKERS=3 php -d error_reporting=-1 -d display_errors=0 -S "127.0.0.1:$port" -t "$site" >"$work/server.log" 2>&1 &
 server=$!
-trap 'kill $server 2>/dev/null' EXIT
 curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null "$url/wp-login.php" 2>/dev/null || die 'web server did not start'
 
 login() { curl -s -o /dev/null -c "$work/$1" -b 'wordpress_test_cookie=WP%20Cookie%20check' -d "log=$1&pwd=pw&wp-submit=1&testcookie=1" "$url/wp-login.php"; }
