@@ -363,6 +363,7 @@ class Pc_Google_Analytics_Settings {
 			$defaults = array(
 				'google_analytics_id' => '',
 				'disable_tracking'    => '',
+				'wait_for_consent'    => '',
 				'exclude_users'       => self::DEFAULT_EXCLUDED_ROLES,
 			);
 

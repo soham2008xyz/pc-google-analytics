@@ -209,6 +209,7 @@ class Test_Settings extends WP_UnitTestCase {
 		foreach ( array(
 			'pcga_google_analytics_id' => array( 'string', '' ),
 			'pcga_disable_tracking'    => array( 'string', '' ),
+			'pcga_wait_for_consent'    => array( 'string', '' ),
 			'pcga_exclude_users'       => array( 'array', array( 'administrator' ) ),
 		) as $option => $expected ) {
 			$this->assertSame( $expected, array( $registered[ $option ]['type'], $registered[ $option ]['default'] ), $option );
@@ -285,7 +286,7 @@ class Test_Settings extends WP_UnitTestCase {
 
 	public function test_saving_a_built_in_default_changed_by_the_filter_stores_it() {
 		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
-			$settings['standard']['fields'][2]['default'] = array( 'editor' );
+			$settings['standard']['fields'][3]['default'] = array( 'editor' );
 			return $settings;
 		} );
 		$this->settings->init_settings();
