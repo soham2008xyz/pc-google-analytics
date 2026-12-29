@@ -26,6 +26,7 @@ const { chromium } = require( 'playwright' );
 	const first = '#pcga_test_image';
 	const second = '#pcga_test_button_image';
 	const modal = page.locator( '.media-modal:visible' );
+	// An image has no size, so isn't visible, until it loads. Wait for it with waitFor().
 	const preview = ( field ) => page.locator( field + '_preview' );
 	const choose = async ( field, name, mimeType, buffer ) => {
 		await page.click( field + '_button' );
@@ -53,7 +54,7 @@ const { chromium } = require( 'playwright' );
 	assert.strictEqual( await page.inputValue( first ), '' );
 	assert.match( await page.inputValue( second ), /^\d+$/ );
 	assert.match( await preview( second ).getAttribute( 'src' ), /\/large.*\.png$/ );
-	assert.strictEqual( await preview( second ).isVisible(), true );
+	await preview( second ).waitFor();
 	assert.strictEqual( await preview( first ).isVisible(), false );
 	console.log( '  ok   image goes into the field that was clicked last' );
 
@@ -66,17 +67,19 @@ const { chromium } = require( 'playwright' );
 	await page.click( first + '_delete' );
 	assert.strictEqual( await page.inputValue( first ), '' );
 	assert.strictEqual( await preview( first ).isVisible(), false );
+	assert.strictEqual( await preview( first ).getAttribute( 'src' ), null );
 	assert.match( await page.inputValue( second ), /^\d+$/ );
-	assert.strictEqual( await preview( second ).isVisible(), true );
+	await preview( second ).waitFor();
 	console.log( '  ok   remove image' );
 
 	await choose( first, 'again.png', 'image/png', small );
-	assert.strictEqual( await preview( first ).isVisible(), true );
+	await preview( first ).waitFor();
 	console.log( '  ok   preview returns after removing an image' );
 
 	await choose( first, 'notes.pdf', 'application/pdf', Buffer.from( '%PDF-1.4\n%%EOF\n' ) );
 	assert.match( await page.inputValue( first ), /^\d+$/ );
 	assert.strictEqual( await preview( first ).isVisible(), false );
+	assert.strictEqual( await preview( first ).getAttribute( 'src' ), null );
 	console.log( '  ok   no preview for a file that is not an image' );
 
 	await page.fill( '#google_analytics_id', 'G-ABC123' );
