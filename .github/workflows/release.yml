@@ -1,0 +1,68 @@
+name: Release
+
+# Checks the versions and builds the zip on every pull request. A version tag
+# such as 1.4 also publishes the release. Tags with a "v" start this too, so
+# that the check fails instead of nothing happening.
+on:
+  push:
+    tags:
+      - '[0-9]*'
+      - 'v[0-9]*'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Test the release check
+        run: tests/check-release.sh
+
+      - name: Check the versions, changelog and minified scripts
+        run: bin/check-release.sh "$TAG"
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+      - run: npm run zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job that can write. It runs no code from the repository.
+  publish:
+    name: Publish the release
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+
+      - run: gh release create "$TAG" "dist/pc-google-analytics-$TAG.zip" --verify-tag --title "$TAG" --notes-file dist/release-notes.md
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
