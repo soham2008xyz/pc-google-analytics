@@ -562,6 +562,32 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<script>', $html );
 	}
 
+	public function test_page_keeps_only_safe_html_in_added_text() {
+		add_filter( 'pc_google_analytics_settings_fields', function ( $settings ) {
+			$bad = '<script>alert(1)</script>';
+
+			$settings['standard']['title']             = '<em>Title</em>' . $bad;
+			$settings['standard']['description']       = '<em>About</em>' . $bad;
+			$settings['standard']['fields'][0]['label'] = '<em>Label</em>' . $bad;
+			return $settings;
+		} );
+		$this->settings->init_settings();
+		$this->settings->register_settings();
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+
+		foreach ( array( 'Title', 'About', 'Label' ) as $text ) {
+			$this->assertStringContainsString( "<em>$text</em>", $html );
+		}
+		$this->assertStringNotContainsString( '<script>', $html );
+	}
+
+	public function test_tab_links_are_escaped() {
+		$this->add_second_section();
+		$_SERVER['REQUEST_URI'] = '/wp-admin/options-general.php?page=' . self::PAGE . '&other=1';
+		$html = get_echo( array( $this->settings, 'settings_page' ) );
+		$this->assertStringContainsString( 'href="/wp-admin/options-general.php?page=' . self::PAGE . '&#038;other=1&#038;tab=extra"', $html );
+	}
+
 	public function test_menu_item_needs_manage_options() {
 		global $submenu;
 		$old = $submenu;
@@ -579,7 +605,7 @@ class Test_Settings extends WP_UnitTestCase {
 		$links = apply_filters( 'plugin_action_links_pc-google-analytics/pc-google-analytics.php', array( 'first' ) );
 		$this->assertCount( 2, $links );
 		$this->assertSame( 'first', $links[0] );
-		$this->assertStringContainsString( 'options-general.php?page=' . self::PAGE, $links[1] );
+		$this->assertSame( '<a href="' . admin_url( 'options-general.php?page=' . self::PAGE ) . '">Settings</a>', $links[1] );
 	}
 
 	/** @dataProvider data_notice_screens */

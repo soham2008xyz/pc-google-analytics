@@ -1,0 +1,40 @@
+name: Coding standards
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+# Uses the PHP and Node.js that come with the runner. phpcs.xml.dist sets the
+# PHP versions to check for.
+jobs:
+  lint:
+    name: PHP and JavaScript
+    # Pushes already cover pull requests from this repository.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install PHP_CodeSniffer
+        run: composer install --no-interaction --no-progress
+
+      - name: Check PHP
+        run: vendor/bin/phpcs
+
+      - name: Install Oxlint
+        if: '!cancelled()'
+        run: npm ci --no-audit --no-fund
+
+      - name: Check JavaScript
+        if: '!cancelled()'
+        run: npm run lint

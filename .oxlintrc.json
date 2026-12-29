@@ -1,0 +1,28 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": [],
+	"categories": { "correctness": "error" },
+	"ignorePatterns": [ "**/*.min.js", "vendor/", "dist/" ],
+	"env": { "builtin": true },
+	"rules": {
+		"eqeqeq": "error",
+		"no-undef": "error",
+		"no-redeclare": "error"
+	},
+	"overrides": [
+		{
+			"files": [ "assets/js/**/*.js" ],
+			"env": { "browser": true, "jquery": true },
+			"globals": { "wp": "readonly" }
+		},
+		{
+			"files": [ "Gruntfile.js", "tests/**/*.js" ],
+			"env": { "node": true }
+		},
+		{
+			// Parts of this file run in the page.
+			"files": [ "tests/browser.js" ],
+			"env": { "browser": true }
+		}
+	]
+}

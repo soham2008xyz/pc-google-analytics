@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!--
+Coding standard for the plugin's PHP files. Run "vendor/bin/phpcs".
+
+The code is older than this check, so the lists below turn off the sniffs it
+does not pass yet. To shrink a list, one small pull request at a time:
+
+1. Delete one line, or a few that belong together.
+2. Run "vendor/bin/phpcs" to see what they report.
+3. Fix the reports. "vendor/bin/phpcbf" can fix most of the layout ones; check
+   its changes with "git diff" and run the tests.
+
+Don't add lines for new code. Fix the report, or if it is wrong, add a
+"phpcs:ignore" comment that names the sniff and gives the reason.
+-->
+<ruleset name="PC Google Analytics">
+	<description>WordPress-Extra and PHPCompatibilityWP, without the sniffs the older code does not pass yet.</description>
+
+	<file>pc-google-analytics.php</file>
+	<file>index.php</file>
+	<file>includes</file>
+
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="ps"/>
+
+	<!-- Keep both in step with the plugin header. -->
+	<config name="minimum_wp_version" value="5.9"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<!-- The stable release knows little of PHP 8 and later, so it misses new
+	     syntax such as "match". CI's PHP 7.4 job catches that with "php -l". -->
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress-Extra">
+		<!-- To do: layout. phpcbf can fix all of these. -->
+		<exclude name="Generic.ControlStructures.InlineControlStructure"/>
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<exclude name="Generic.Functions.FunctionCallArgumentSpacing"/>
+		<exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+		<exclude name="Generic.WhiteSpace.ScopeIndent"/>
+		<exclude name="NormalizedArrays.Arrays.CommaAfterLast"/>
+		<exclude name="PEAR.Files.IncludingFile.BracketsNotRequired"/>
+		<exclude name="PSR2.Classes.ClassDeclaration.CloseBraceAfterBody"/>
+		<exclude name="PSR2.ControlStructures.SwitchDeclaration"/>
+		<exclude name="PSR2.Files.EndFileNewline"/>
+		<exclude name="PSR2.Methods.FunctionClosingBrace"/>
+		<exclude name="Squiz.ControlStructures.ControlSignature"/>
+		<exclude name="Squiz.Functions.MultiLineFunctionDeclaration"/>
+		<exclude name="Squiz.Strings.ConcatenationSpacing"/>
+		<exclude name="Squiz.WhiteSpace.SuperfluousWhitespace"/>
+		<exclude name="Universal.WhiteSpace.DisallowInlineTabs"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+		<exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
+
+		<!-- To do: fix these by hand. Option keys can be integers while saved
+		     values are strings, so "==" needs a cast, not only "===". -->
+		<exclude name="Universal.Operators.StrictComparisons"/>
+		<exclude name="WordPress.PHP.YodaConditions"/>
+
+		<!-- To keep: other code may use these public names. The settings hook's
+		     name starts with $_token, which the sniff can't read. -->
+		<exclude name="PSR2.Classes.PropertyDeclaration.Underscore"/>
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="pc-google-analytics"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="pc_google_analytics"/>
+				<element value="pcga"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- "plugin_locale" is WordPress's own hook. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound">
+		<exclude-pattern>includes/class-pc-google-analytics\.php$</exclude-pattern>
+	</rule>
+
+	<!-- The settings page reads "tab" only to choose which fields to show.
+	     WordPress checks the nonce in options.php before it saves. -->
+	<rule ref="WordPress.Security.NonceVerification">
+		<exclude-pattern>includes/class-pc-google-analytics-settings\.php$</exclude-pattern>
+	</rule>
+
+	<!-- The Google tag prints its own script element. -->
+	<rule ref="WordPress.WP.EnqueuedResources.NonEnqueuedScript">
+		<exclude-pattern>/pc-google-analytics\.php$</exclude-pattern>
+	</rule>
+</ruleset>

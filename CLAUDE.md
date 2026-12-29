@@ -7,14 +7,16 @@ A small WordPress plugin that prints the Google tag in `wp_head`. It supports Wo
 ## Commands
 
 ```sh
-composer install          # PHPUnit; needed before tests/run.sh
+composer install          # PHPUnit and PHPCS; needed before tests/run.sh
 tests/run.sh 7.2          # all PHPUnit and HTTP tests on the newest WordPress 7.2.x
 npm ci && npx grunt       # rebuild assets/js/settings.min.js after editing settings.js; commit both
+vendor/bin/phpcs          # PHP coding standard (phpcs.xml.dist)
+npm run lint              # Oxlint (.oxlintrc.json); needs npm ci
 tests/check-template.sh --update   # rebuild lang/*.pot after changing a translatable string; commit it
 php tests/check-versions.php   # compare tests/versions.json with WordPress's supported versions
 ```
 
-There is no linter; `tests/run.sh` runs `php -l` on every PHP file.
+CI runs both linters (`.github/workflows/lint.yml`), and `tests/run.sh` runs `php -l` on every PHP file. `phpcs.xml.dist` turns off the sniffs that older code fails, and says how to shrink that list. Don't run `phpcbf` on whole files as part of other work.
 
 `tests/run.sh` needs WP-CLI and MySQL or MariaDB at `127.0.0.1` (`root`/`root`). `docker compose -f tests/compose.yml up -d` starts one. It **drops and recreates** the database `DB_NAME` (default `pcga_test`). Useful variables:
 

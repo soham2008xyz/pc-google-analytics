@@ -160,6 +160,8 @@ Each field needs an `id` and a `type`; the plugin skips fields without them. The
 | `image` | Media library picker, saved as an attachment ID | |
 | `color` | Colour picker | |
 
+Labels and descriptions can hold the same HTML as a post, such as links. Labels in a `select` or `select_multi` list are plain text.
+
 To add a tab, add a section to `$settings` under its own key. A section takes a `title` (the tab's name), a `description` and a list of `fields`, all optional.
 
 `callback` cleans the value before WordPress saves it. Without one, the plugin makes only basic checks: choice fields accept only their own `options`, number fields only numbers, and text fields only text. It doesn't change the text, so set a `callback` if you need stricter rules, and escape the value when you print it. Types the plugin doesn't know get no checks.
@@ -201,6 +203,16 @@ tests/run.sh 7.2
 ```
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
+
+To check the coding standards, which GitHub Actions also does:
+
+```sh
+vendor/bin/phpcs
+npm ci
+npm run lint
+```
+
+`phpcs.xml.dist` lists the rules the older code does not pass yet, and how to shrink that list.
 
 After you add or change a translatable string, rebuild the template, `lang/pc-google-analytics.pot`. This needs [WP-CLI](https://wp-cli.org/):
 

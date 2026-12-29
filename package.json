@@ -2,10 +2,12 @@
 	"name": "pc-google-analytics",
 	"private": true,
 	"scripts": {
+		"lint": "oxlint",
 		"zip": "grunt && bash bin/build-zip.sh"
 	},
 	"devDependencies": {
 		"grunt": "~1.6.1",
-		"grunt-contrib-uglify": "~5.2.2"
+		"grunt-contrib-uglify": "~5.2.2",
+		"oxlint": "^1.98.0"
 	}
 }

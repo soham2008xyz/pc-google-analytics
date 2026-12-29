@@ -268,7 +268,7 @@ class Pc_Google_Analytics_Settings {
 	 * @return array 		Modified links
 	 */
 	public function add_settings_link ( $links ) {
-		$settings_link = '<a href="options-general.php?page=' . $this->parent->_token . '_settings">' . __( 'Settings', 'pc-google-analytics' ) . '</a>';
+		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=' . $this->parent->_token . '_settings' ) ) . '">' . esc_html__( 'Settings', 'pc-google-analytics' ) . '</a>';
   		array_push( $links, $settings_link );
   		return $links;
 	}
@@ -385,7 +385,7 @@ class Pc_Google_Analytics_Settings {
 				if ( (string) $section !== $current_section ) continue;
 
 				// Add section to page
-				add_settings_section( $section, $data['title'], array( $this, 'settings_section' ), $this->parent->_token . '_settings' );
+				add_settings_section( $section, wp_kses_post( $data['title'] ), array( $this, 'settings_section' ), $this->parent->_token . '_settings' );
 
 				foreach ( $data['fields'] as $field ) {
 
@@ -422,15 +422,14 @@ class Pc_Google_Analytics_Settings {
 					}
 
 					// Add field to page
-					add_settings_field( $field['id'], $field['label'], array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, $args );
+					add_settings_field( $field['id'], wp_kses_post( $field['label'] ), array( $this->parent->admin, 'display_field' ), $this->parent->_token . '_settings', $section, $args );
 				}
 			}
 		}
 	}
 
 	public function settings_section ( $section ) {
-		$html = '<p> ' . $this->settings[ $section['id'] ]['description'] . '</p>' . "\n";
-		echo $html;
+		echo '<p> ' . wp_kses_post( $this->settings[ $section['id'] ]['description'] ) . '</p>' . "\n";
 	}
 
 	/**
@@ -448,7 +447,7 @@ class Pc_Google_Analytics_Settings {
 			// Show page tabs
 			if ( is_array( $this->settings ) && 1 < count( $this->settings ) ) {
 
-				$html .= '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Secondary menu' ) . '">' . "\n";
+				$html .= '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Secondary menu' ) . '">' . "\n"; // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own string.
 
 				foreach ( $this->settings as $section => $data ) {
 
@@ -465,7 +464,7 @@ class Pc_Google_Analytics_Settings {
 					}
 
 					// Output tab
-					$html .= '<a href="' . $tab_link . '" class="' . esc_attr( $class ) . '">' . esc_html( $data['title'] ) . '</a>' . "\n";
+					$html .= '<a href="' . esc_url( $tab_link ) . '" class="' . esc_attr( $class ) . '">' . esc_html( $data['title'] ) . '</a>' . "\n";
 				}
 
 				$html .= '</nav>' . "\n";
@@ -486,7 +485,7 @@ class Pc_Google_Analytics_Settings {
 			$html .= '</form>' . "\n";
 		$html .= '</div>' . "\n";
 
-		echo $html;
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each part is escaped above.
 	}
 
 	/**
@@ -497,7 +496,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 * @static
 	 * @see Pc_Google_Analytics()
-	 * @return Main Pc_Google_Analytics_Settings instance
+	 * @return Pc_Google_Analytics_Settings
 	 */
 	public static function instance ( $parent ) {
 		if ( is_null( self::$_instance ) ) {
@@ -512,7 +511,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __clone () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->parent->_version ) );
 	} // End __clone()
 
 	/**
@@ -521,7 +520,7 @@ class Pc_Google_Analytics_Settings {
 	 * @since 1.0.0
 	 */
 	public function __wakeup () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->parent->_version );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->parent->_version ) );
 	} // End __wakeup()
 
 }

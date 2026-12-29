@@ -134,7 +134,7 @@ class Pc_Google_Analytics {
 	 * @since 1.0.0
 	 * @static
 	 * @see Pc_Google_Analytics()
-	 * @return Main Pc_Google_Analytics instance
+	 * @return Pc_Google_Analytics
 	 */
 	public static function instance ( $file = '', $version = '1.0.0' ) {
 		if ( is_null( self::$_instance ) ) {
@@ -149,7 +149,7 @@ class Pc_Google_Analytics {
 	 * @since 1.0.0
 	 */
 	public function __clone () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->_version );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->_version ) );
 	} // End __clone ()
 
 	/**
@@ -158,7 +158,7 @@ class Pc_Google_Analytics {
 	 * @since 1.0.0
 	 */
 	public function __wakeup () {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), $this->_version );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'pc-google-analytics' ), esc_html( $this->_version ) );
 	} // End __wakeup ()
 
 }

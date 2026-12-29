@@ -18,6 +18,10 @@ on:
       - package.json
       - package-lock.json
       - Gruntfile.js
+      # The coding standard checks, which have their own workflow.
+      - .github/workflows/lint.yml
+      - phpcs.xml.dist
+      - .oxlintrc.json
   pull_request:
     paths-ignore: *untested
   # Mondays. Catches WordPress releases that come out while no one pushes.
