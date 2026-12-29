@@ -1,81 +1,92 @@
-# Copyright (C) 2016 PC Google Analytics
-# This file is distributed under the same license as the PC Google Analytics package.
+# Copyright (C) 2026 Renderbit Technologies
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PC Google Analytics 1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/soham2008xyz/pc-google-analytics/issues\n"
-"POT-Creation-Date: 2014-04-07 11:28:06+00:00\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2014-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-29T11:45:47+00:00\n"
+"Project-Id-Version: PC Google Analytics 1.3.3\n"
+"Report-Msgid-Bugs-To: https://github.com/soham2008xyz/pc-google-analytics/issues\n"
+"X-Domain: pc-google-analytics\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
-
-#: includes/class-pc-google-analytics-settings.php:70
-msgid "Google Analytics"
+#. Plugin Name of the plugin
+msgid "PC Google Analytics"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:99
-msgid "Settings"
+#. Plugin URI of the plugin
+msgid "https://github.com/soham2008xyz/pc-google-analytics"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:111
-msgid "Google Analytics Details"
+#. Description of the plugin
+msgid "Adds the Google tag to your site. Enter your Google Analytics ID and choose who to leave out of tracking."
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:116
-msgid "Google Analytics ID"
+#. Author of the plugin
+msgid "Renderbit Technologies"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:117
-msgid "Enter your Google Analytics 4 measurement ID (starts with G-) or Google tag ID (starts with GT-)"
+#. Author URI of the plugin
+msgid "https://www.renderbit.com"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:120
-msgid "G-XXXXXXXXXX"
-msgstr ""
-
-#: includes/class-pc-google-analytics-settings.php
 msgid "Google Analytics ID not saved. Enter a Google Analytics 4 ID that starts with G- or GT-. Old UA- IDs no longer work."
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php
 msgid "Google Analytics is not tracking visits: the saved ID is not a Google Analytics 4 ID. Google has shut down Universal Analytics (UA- IDs)."
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php
 msgid "Enter your G- ID"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:125
+msgid "Google Analytics"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Google Analytics ID"
+msgstr ""
+
+msgid "Enter your Google Analytics 4 measurement ID (starts with G-) or Google tag ID (starts with GT-)"
+msgstr ""
+
+msgid "G-XXXXXXXXXX"
+msgstr ""
+
 msgid "Disable Tracking"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:126
 msgid "Check this if you want to disable tracking"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:133
 msgid "Exclude Users From Tracking by role"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:134
 msgid "Check if you want to disable tracking of some users by role"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:207
 msgid "Google Analytics Settings"
 msgstr ""
 
-
-#: includes/class-pc-google-analytics-settings.php:259
 msgid "Save Settings"
 msgstr ""
 
-#: includes/class-pc-google-analytics-settings.php:290
-#: includes/class-pc-google-analytics-settings.php:299
 msgid "Cheatin&#8217; huh?"
 msgstr ""
 
+msgid "Upload an image"
+msgstr ""
+
+msgid "Use image"
+msgstr ""
+
+msgid "Upload new image"
+msgstr ""
+
+msgid "Remove image"
+msgstr ""

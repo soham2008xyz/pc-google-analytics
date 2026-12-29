@@ -121,6 +121,23 @@ tests/run.sh 7.2
 
 The test script **drops and recreates** its database, `pcga_test` by default. See [tests/README.md](https://github.com/soham2008xyz/pc-google-analytics/blob/master/tests/README.md) for what it needs. GitHub Actions runs the tests on every WordPress and PHP pair the plugin supports.
 
+After you add or change a translatable string, rebuild the template, `lang/pc-google-analytics.pot`. This needs [WP-CLI](https://wp-cli.org/):
+
+```sh
+tests/check-template.sh --update
+```
+
+Without `--update`, the script only checks that the template lists the same strings as the code. GitHub Actions runs this check.
+
+### Add a translation
+
+1. Copy `lang/pc-google-analytics.pot` to `lang/pc-google-analytics-<locale>.po`, such as `pc-google-analytics-fr_FR.po`.
+2. Translate it, with [Poedit](https://poedit.net/) for example.
+3. Run `wp i18n make-mo lang` to build the `.mo` file, which WordPress reads.
+4. Open a pull request with both files.
+
+To translate only your own site, put the `.mo` file in `wp-content/languages/pc-google-analytics/`, where plugin updates don't overwrite it.
+
 For a release, set the same version in `pc-google-analytics.php` (twice), `readme.txt` and `composer.json`, and add it to `changelog.txt` and the changelog in `readme.txt`. Then publish a GitHub release tagged with the version, and attach the zip from `npm run zip`, as the install steps rely on both. `readme.txt` describes the plugin in the WordPress.org format.
 
 ## Support
